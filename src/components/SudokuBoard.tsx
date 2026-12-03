@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pause, Play } from 'lucide-react';
+import type { Translations } from '../i18n/translations';
 import type { GameStatus, ThemeId } from '../types/sudoku';
 
 interface SudokuBoardProps {
@@ -11,6 +12,7 @@ interface SudokuBoardProps {
   highlightConflicts: boolean;
   status: GameStatus;
   theme: ThemeId;
+  t: Translations;
   onSelectCell: (idx: number) => void;
   onResume: () => void;
 }
@@ -24,6 +26,7 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
   highlightConflicts,
   status,
   theme,
+  t,
   onSelectCell,
   onResume,
 }) => {
@@ -42,10 +45,10 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
     : 'border-2 border-slate-800 dark:border-slate-300 bg-white/95 dark:bg-slate-900/95 shadow-sm';
 
   return (
-    <div className="relative w-full max-w-[460px] mx-auto select-none">
+    <div dir="ltr" className="relative w-full max-w-[460px] mx-auto select-none">
       <div
         role="grid"
-        aria-label="Sudoku 9 by 9 board"
+        aria-label={t.board.ariaLabel}
         className={`grid grid-cols-9 aspect-square w-full rounded-2xl overflow-hidden ${outerBorderClass}`}
       >
         {board.map((val, idx) => {
@@ -62,7 +65,6 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
             selectedVal !== 0 && val === selectedVal && !isSelected;
           const hasConflict = highlightConflicts && conflicts.has(idx);
 
-          // Borders for 3x3 subgrids
           const rightBorder =
             c === 8
               ? ''
@@ -85,7 +87,6 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
               ? 'border-b border-b-teal-100'
               : 'border-b border-b-slate-200 dark:border-b-slate-800';
 
-          // Cell surface background
           let bgClass = isPlayful
             ? 'bg-white'
             : 'bg-white dark:bg-slate-900';
@@ -108,7 +109,6 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
               : 'bg-slate-100/80 dark:bg-slate-800/60';
           }
 
-          // Digit color
           let textClass = '';
           if (hasConflict && !isGiven) {
             textClass = 'text-rose-700 dark:text-rose-300 font-semibold';
@@ -160,7 +160,6 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
                 </div>
               ) : null}
 
-              {/* Accessible non-hue-only conflict indicator */}
               {status !== 'PAUSED' && hasConflict && (
                 <span
                   aria-hidden="true"
@@ -173,12 +172,13 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
       </div>
 
       {status === 'PAUSED' && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-2xl bg-slate-900/75 backdrop-blur-md text-white p-6 text-center">
+        <div
+          dir="auto"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-2xl bg-slate-900/75 backdrop-blur-md text-white p-6 text-center"
+        >
           <Pause className="w-8 h-8 mb-3 opacity-90" />
-          <p className="font-display text-xl font-semibold">Game Paused</p>
-          <p className="mt-1 text-sm text-slate-300">
-            Timer is paused and digits are hidden.
-          </p>
+          <p className="font-display text-xl font-semibold">{t.board.pausedTitle}</p>
+          <p className="mt-1 text-sm text-slate-300">{t.board.pausedBody}</p>
           <button
             type="button"
             onClick={onResume}
@@ -189,7 +189,7 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
             }`}
           >
             <Play className="w-4 h-4 fill-current" />
-            <span>Resume</span>
+            <span>{t.board.resume}</span>
           </button>
         </div>
       )}

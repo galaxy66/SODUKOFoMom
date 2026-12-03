@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Mail, Send, X } from 'lucide-react';
+import type { Translations } from '../i18n/translations';
 import type { ThemeId } from '../types/sudoku';
 
 interface ContactModalProps {
   theme: ThemeId;
+  t: Translations;
   onClose: () => void;
 }
 
-export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) => {
+export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose }) => {
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -22,11 +24,11 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
     const cleanMessage = message.trim();
 
     if (cleanTitle.length < 2) {
-      setError('Please enter a short title (at least 2 characters).');
+      setError(t.contact.errShortTitle);
       return;
     }
     if (cleanMessage.length < 5) {
-      setError('Please enter a message (at least 5 characters).');
+      setError(t.contact.errShortMessage);
       return;
     }
 
@@ -46,16 +48,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
       };
 
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || 'Could not send message right now.');
+        throw new Error(data.error || t.contact.errOffline);
       }
 
       setSent(true);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'You appear to be offline. Please try again when connected.'
-      );
+      setError(err instanceof Error ? err.message : t.contact.errOffline);
     } finally {
       setSubmitting(false);
     }
@@ -91,10 +89,10 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
                 id="contact-dialog-title"
                 className="font-display text-lg font-bold tracking-tight"
               >
-                Contact Me
+                {t.contact.heading}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Send feedback or report an issue privately.
+                {t.contact.subtitle}
               </p>
             </div>
           </div>
@@ -102,7 +100,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close contact form"
+            aria-label={t.contact.cancel}
             className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -114,10 +112,8 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
             <div className="flex items-start gap-3 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200">
               <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
               <div className="text-sm">
-                <p className="font-semibold">Message sent</p>
-                <p className="mt-0.5 text-xs opacity-85">
-                  Thank you for reaching out. Your note has been delivered.
-                </p>
+                <p className="font-semibold">{t.contact.sentTitle}</p>
+                <p className="mt-0.5 text-xs opacity-85">{t.contact.sentBody}</p>
               </div>
             </div>
             <button
@@ -129,7 +125,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
                   : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
               }`}
             >
-              Done
+              {t.contact.done}
             </button>
           </div>
         ) : (
@@ -139,7 +135,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
                 htmlFor="contact-title"
                 className="block text-xs font-semibold mb-1.5 text-slate-700 dark:text-slate-300"
               >
-                Title
+                {t.contact.titleLabel}
               </label>
               <input
                 id="contact-title"
@@ -148,7 +144,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={140}
                 required
-                placeholder="Subject or feedback title"
+                placeholder={t.contact.titlePlaceholder}
                 className="w-full min-h-[44px] px-3.5 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -158,7 +154,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
                 htmlFor="contact-message"
                 className="block text-xs font-semibold mb-1.5 text-slate-700 dark:text-slate-300"
               >
-                Message
+                {t.contact.messageLabel}
               </label>
               <textarea
                 id="contact-message"
@@ -167,7 +163,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
                 rows={5}
                 maxLength={4000}
                 required
-                placeholder="Write your message..."
+                placeholder={t.contact.messagePlaceholder}
                 className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
               />
             </div>
@@ -185,7 +181,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
                 disabled={submitting}
                 className="min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
               >
-                Cancel
+                {t.contact.cancel}
               </button>
               <button
                 type="submit"
@@ -196,8 +192,8 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, onClose }) =>
                     : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950'
                 }`}
               >
-                <Send className="w-4 h-4" />
-                <span>{submitting ? 'Sending...' : 'Submit'}</span>
+                <Send className="w-4 h-4 rtl:rotate-180" />
+                <span>{submitting ? t.contact.sending : t.contact.submit}</span>
               </button>
             </div>
           </form>

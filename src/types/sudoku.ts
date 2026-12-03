@@ -2,6 +2,8 @@ export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';
 
 export type ThemeId = 'minimal-light' | 'minimal-dark' | 'playful';
 
+export type LanguageCode = 'en' | 'fa';
+
 export type AppTab = 'play' | 'history' | 'themes';
 
 export type GameStatus = 'PLAYING' | 'PAUSED' | 'SOLVED';
@@ -56,6 +58,7 @@ export interface StreakState {
 
 export interface UserPreferences {
   theme: ThemeId;
+  language: LanguageCode;
   adaptiveDifficulty: boolean;
   highlightConflicts: boolean;
   soundEnabled: boolean;

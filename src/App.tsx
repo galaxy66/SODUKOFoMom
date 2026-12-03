@@ -3,6 +3,7 @@ import {
   Calendar,
   Coffee,
   Flame,
+  Globe,
   Grid3X3,
   History,
   Mail,
@@ -13,7 +14,6 @@ import {
 } from 'lucide-react';
 import {
   DIFFICULTIES,
-  DIFFICULTY_LABELS,
   computeAdaptiveDifficulty,
   findConflicts,
   formatDuration,
@@ -23,6 +23,7 @@ import {
   getTodayDateKey,
   isBoardSolved,
 } from './engine/sudokuEngine';
+import { LANGUAGE_OPTIONS, getTranslations } from './i18n/translations';
 import {
   DEFAULT_PREFERENCES,
   DEFAULT_STREAK,
@@ -40,6 +41,7 @@ import type {
   Difficulty,
   GameHistoryEntry,
   GameStatus,
+  LanguageCode,
   MoveRecord,
   StreakState,
   UserPreferences,
@@ -122,6 +124,8 @@ export default function App() {
   const gameRef = useRef<ActiveGame | null>(null);
   gameRef.current = game;
 
+  const t = useMemo(() => getTranslations(preferences.language), [preferences.language]);
+
   // Initial load from IndexedDB
   useEffect(() => {
     let cancelled = false;
@@ -154,7 +158,7 @@ export default function App() {
     };
   }, []);
 
-  // Sync theme .dark class and meta theme-color
+  // Sync theme .dark class, meta theme-color, and HTML lang/dir
   useEffect(() => {
     const root = document.documentElement;
     if (preferences.theme === 'minimal-dark') {
@@ -162,6 +166,10 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+
+    root.lang = preferences.language;
+    root.dir = preferences.language === 'fa' ? 'rtl' : 'ltr';
+
     const themeColorMeta = document.querySelector('meta[name="theme-color"]');
     if (themeColorMeta) {
       const color =
@@ -172,7 +180,7 @@ export default function App() {
           : '#f8fafc';
       themeColorMeta.setAttribute('content', color);
     }
-  }, [preferences.theme]);
+  }, [preferences.theme, preferences.language]);
 
   // Accurate elapsed timer while PLAYING on Play tab and visible
   useEffect(() => {
@@ -204,7 +212,7 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [ready, status, activeTab]);
 
-  // Auto-pause when tab leaves visibility
+  // Auto-save on visibility hidden
   useEffect(() => {
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
@@ -342,13 +350,11 @@ export default function App() {
         return;
       }
 
-      // Placing a digit
       if (game.board[selectedIdx] === digit) return;
 
       const nextBoard = game.board.slice();
       nextBoard[selectedIdx] = digit;
 
-      // Clear matching pencil notes in same row/col/box
       const selR = Math.floor(selectedIdx / 9);
       const selC = selectedIdx % 9;
       const selB = Math.floor(selR / 3) * 3 + Math.floor(selC / 3);
@@ -463,12 +469,15 @@ export default function App() {
     void saveActiveGame(updated);
   }, [game, status]);
 
-  // Keyboard support for desktop players
   useEffect(() => {
     if (activeTab !== 'play' || !game) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
         return;
       }
 
@@ -569,7 +578,7 @@ export default function App() {
   if (!ready || !game) {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-[#F8FAFC] dark:bg-[#0F172A] text-slate-600 dark:text-slate-300 text-sm">
-        Preparing offline board...
+        {t.preparing}
       </div>
     );
   }
@@ -609,7 +618,7 @@ export default function App() {
             onClick={() => setActiveTab('play')}
             className="font-display text-lg font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer"
           >
-            MindGrid
+            {t.brand}
           </button>
 
           {/* Zone 2: Concise single-line navigation links (Desktop) */}
@@ -628,14 +637,14 @@ export default function App() {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
-              Play
+              {t.nav.play}
             </button>
             <button
               type="button"
               onClick={handlePlayDaily}
               className="py-1 whitespace-nowrap shrink-0 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
             >
-              Daily
+              {t.nav.daily}
             </button>
             <button
               type="button"
@@ -648,7 +657,7 @@ export default function App() {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
-              History
+              {t.nav.history}
             </button>
             <button
               type="button"
@@ -661,24 +670,24 @@ export default function App() {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
-              Themes
+              {t.nav.themes}
             </button>
           </nav>
 
           {/* Zone 3: Single Primary Action */}
           <div className="flex items-center shrink-0">
-            <PWAInstallButton theme={preferences.theme} variant="header" />
+            <PWAInstallButton theme={preferences.theme} t={t} variant="header" />
             <button
               type="button"
               onClick={() => startNewPuzzle(game.difficulty, false)}
-              className={`hidden md:inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ml-2 ${
+              className={`hidden md:inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ms-2 ${
                 isPlayful
                   ? 'bg-orange-500 hover:bg-orange-600 text-white'
                   : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90'
               }`}
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>New Puzzle</span>
+              <span>{t.nav.newPuzzle}</span>
             </button>
             <button
               type="button"
@@ -686,17 +695,16 @@ export default function App() {
               className="md:hidden inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Calendar className="w-3.5 h-3.5" />
-              <span>{dailyCompletedToday ? 'Daily Done' : 'Daily'}</span>
+              <span>{dailyCompletedToday ? t.nav.dailyDone : t.nav.daily}</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-24 md:py-8">
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-8 md:py-8">
         {activeTab === 'play' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-            {/* Left / Center Column: Difficulty Bar + Board */}
             <div className="lg:col-span-7 space-y-3.5">
               {/* Difficulty Segmented Control */}
               <div className="max-w-[460px] mx-auto flex items-center justify-between gap-2">
@@ -726,7 +734,7 @@ export default function App() {
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                         }`}
                       >
-                        {DIFFICULTY_LABELS[diff]}
+                        {t.difficulty[diff]}
                       </button>
                     );
                   })}
@@ -743,7 +751,7 @@ export default function App() {
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
-                    Daily
+                    {t.nav.daily}
                   </button>
                 </div>
               </div>
@@ -759,8 +767,8 @@ export default function App() {
                 <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
                   <span>
                     {game.isDaily
-                      ? `Daily · ${DIFFICULTY_LABELS[game.difficulty]}`
-                      : DIFFICULTY_LABELS[game.difficulty]}
+                      ? `${t.nav.daily} · ${t.difficulty[game.difficulty]}`
+                      : t.difficulty[game.difficulty]}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono-num">{game.seed}</span>
@@ -781,7 +789,9 @@ export default function App() {
                       onClick={() =>
                         setStatus((s) => (s === 'PLAYING' ? 'PAUSED' : 'PLAYING'))
                       }
-                      aria-label={status === 'PAUSED' ? 'Resume timer' : 'Pause timer'}
+                      aria-label={
+                        status === 'PAUSED' ? t.board.resumeTimer : t.board.pauseTimer
+                      }
                       className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                     >
                       {status === 'PAUSED' ? (
@@ -804,6 +814,7 @@ export default function App() {
                 highlightConflicts={preferences.highlightConflicts}
                 status={status}
                 theme={preferences.theme}
+                t={t}
                 onSelectCell={(idx) => {
                   if (status === 'PAUSED') return;
                   setSelectedIdx(idx);
@@ -812,7 +823,6 @@ export default function App() {
               />
             </div>
 
-            {/* Right Column (Desktop) / Below Board (Mobile): Controls & Keypad */}
             <div className="lg:col-span-5 space-y-5 lg:pt-12">
               {status === 'SOLVED' && !showVictoryModal && (
                 <div
@@ -823,9 +833,12 @@ export default function App() {
                   }`}
                 >
                   <div>
-                    <p className="font-display text-sm font-semibold">Board Complete</p>
+                    <p className="font-display text-sm font-semibold">
+                      {t.board.boardComplete}
+                    </p>
                     <p className="text-xs opacity-80 font-mono-num">
-                      {formatDuration(game.elapsedMs)} · {game.undoCount} undos
+                      {formatDuration(game.elapsedMs)} · {game.undoCount}{' '}
+                      {t.board.undosSuffix}
                     </p>
                   </div>
                   <button
@@ -842,7 +855,7 @@ export default function App() {
                         : 'bg-blue-600 text-white hover:bg-blue-700'
                     }`}
                   >
-                    Next Puzzle
+                    {t.board.nextPuzzle}
                   </button>
                 </div>
               )}
@@ -861,6 +874,7 @@ export default function App() {
                   undoCount={game.undoCount}
                   disabled={status !== 'PLAYING'}
                   theme={preferences.theme}
+                  t={t}
                   onDigit={handleDigitInput}
                   onErase={handleErase}
                   onUndo={handleUndo}
@@ -869,9 +883,7 @@ export default function App() {
                 />
 
                 <p className="hidden lg:block mt-5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Shortcuts: Arrow keys to move · <span className="font-mono-num">1–9</span> to enter ·{' '}
-                  <span className="font-mono-num">N</span> notes · <span className="font-mono-num">Z</span> undo ·{' '}
-                  <span className="font-mono-num">Space</span> pause
+                  {t.board.shortcuts}
                 </p>
               </div>
             </div>
@@ -885,6 +897,7 @@ export default function App() {
             adaptiveDifficulty={preferences.adaptiveDifficulty}
             dailyCompletedToday={dailyCompletedToday}
             theme={preferences.theme}
+            t={t}
             onToggleAdaptive={() =>
               updatePreferences({ adaptiveDifficulty: !preferences.adaptiveDifficulty })
             }
@@ -896,6 +909,7 @@ export default function App() {
           <ThemeSettingsView
             preferences={preferences}
             customBgUrl={customBgUrl}
+            t={t}
             onUpdatePreferences={updatePreferences}
             onUploadBackground={handleUploadBackground}
             onClearBackground={handleClearBackground}
@@ -903,7 +917,7 @@ export default function App() {
         )}
       </main>
 
-      {/* Bottom Support Footer */}
+      {/* Bottom Support & Language Footer */}
       <footer className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-2 pb-20 md:pb-6">
         <div
           className={`flex flex-wrap items-center justify-between gap-3 py-4 border-t text-xs ${
@@ -914,8 +928,31 @@ export default function App() {
               : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
           }`}
         >
-          <span>MindGrid Sudoku · Offline mind practice</span>
-          <div className="flex items-center gap-2.5">
+          <span>{t.footer.tagline}</span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100">
+              <Globe className="w-3.5 h-3.5 opacity-70 shrink-0" />
+              <span className="sr-only">{t.footer.languageLabel}</span>
+              <select
+                aria-label={t.footer.languageLabel}
+                value={preferences.language}
+                onChange={(e) =>
+                  updatePreferences({ language: e.target.value as LanguageCode })
+                }
+                className="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer"
+              >
+                {LANGUAGE_OPTIONS.map((opt) => (
+                  <option
+                    key={opt.code}
+                    value={opt.code}
+                    className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+                  >
+                    {opt.nativeLabel}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               type="button"
               onClick={() => setShowContactModal(true)}
@@ -928,8 +965,9 @@ export default function App() {
               }`}
             >
               <Mail className="w-4 h-4 shrink-0" />
-              <span>Contact Me</span>
+              <span>{t.footer.contactMe}</span>
             </button>
+
             <a
               href="https://www.coffeebede.com/galaxy66"
               target="_blank"
@@ -941,13 +979,13 @@ export default function App() {
               }`}
             >
               <Coffee className="w-4 h-4 shrink-0" />
-              <span>Give Me Coffee</span>
+              <span>{t.footer.giveCoffee}</span>
             </a>
           </div>
         </div>
       </footer>
 
-      {/* Mobile Fixed Bottom Navigation (56px, well below 15% mobile height cap) */}
+      {/* Mobile Fixed Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
         className={`md:hidden fixed bottom-0 left-0 right-0 z-30 h-14 border-t backdrop-blur-md grid grid-cols-3 items-center ${
@@ -968,7 +1006,7 @@ export default function App() {
           }`}
         >
           <Grid3X3 className="w-5 h-5 mb-0.5" />
-          <span>Play</span>
+          <span>{t.nav.play}</span>
         </button>
 
         <button
@@ -983,7 +1021,7 @@ export default function App() {
           }`}
         >
           <History className="w-5 h-5 mb-0.5" />
-          <span>History</span>
+          <span>{t.nav.history}</span>
         </button>
 
         <button
@@ -998,7 +1036,7 @@ export default function App() {
           }`}
         >
           <Palette className="w-5 h-5 mb-0.5" />
-          <span>Themes</span>
+          <span>{t.nav.themes}</span>
         </button>
       </nav>
 
@@ -1014,6 +1052,7 @@ export default function App() {
           adaptiveResult={lastAdaptiveResult}
           dailyCompletedToday={dailyCompletedToday}
           theme={preferences.theme}
+          t={t}
           onNextPuzzle={(nextDiff) =>
             startNewPuzzle(nextDiff ?? lastSolvedMeta.difficulty, false)
           }
@@ -1025,11 +1064,12 @@ export default function App() {
       {showContactModal && (
         <ContactModal
           theme={preferences.theme}
+          t={t}
           onClose={() => setShowContactModal(false)}
         />
       )}
 
-      <OfflineIndicator />
+      <OfflineIndicator t={t} />
     </div>
   );
 }

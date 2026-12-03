@@ -1,7 +1,8 @@
 import React from 'react';
 import { ArrowRight, Calendar, Flame, Sparkles, Trophy } from 'lucide-react';
 import { motion } from 'motion/react';
-import { DIFFICULTY_LABELS, formatDuration } from '../engine/sudokuEngine';
+import { formatDuration } from '../engine/sudokuEngine';
+import type { Translations } from '../i18n/translations';
 import type { AdaptiveResult, Difficulty, StreakState, ThemeId } from '../types/sudoku';
 
 interface VictoryOverlayProps {
@@ -14,6 +15,7 @@ interface VictoryOverlayProps {
   adaptiveResult: AdaptiveResult | null;
   dailyCompletedToday: boolean;
   theme: ThemeId;
+  t: Translations;
   onNextPuzzle: (nextDifficulty?: Difficulty) => void;
   onPlayDaily: () => void;
   onInspectBoard: () => void;
@@ -29,6 +31,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
   adaptiveResult,
   dailyCompletedToday,
   theme,
+  t,
   onNextPuzzle,
   onPlayDaily,
   onInspectBoard,
@@ -38,6 +41,13 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
     adaptiveResult && adaptiveResult.direction !== 'same'
       ? adaptiveResult.nextDifficulty
       : difficulty;
+
+  const adaptiveNotice =
+    adaptiveResult && adaptiveResult.direction === 'up'
+      ? t.victory.adaptiveUp(t.difficulty[adaptiveResult.nextDifficulty])
+      : adaptiveResult && adaptiveResult.direction === 'down'
+      ? t.victory.adaptiveDown(t.difficulty[adaptiveResult.nextDifficulty])
+      : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
@@ -64,29 +74,29 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
             </div>
             <div>
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {isDaily ? 'Daily Challenge' : DIFFICULTY_LABELS[difficulty]} · Seed {seed}
+                {isDaily ? t.victory.dailyChallenge : t.difficulty[difficulty]} · {t.victory.seed}{' '}
+                <span className="font-mono-num">{seed}</span>
               </p>
               <h2 className="font-display text-2xl font-bold tracking-tight">
-                Puzzle Solved
+                {t.victory.puzzleSolved}
               </h2>
             </div>
           </div>
         </div>
 
-        {/* Unboxed KPI Grid */}
         <div className="mt-6 grid grid-cols-3 gap-4 py-4 border-y border-slate-200/80 dark:border-slate-800">
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Solve Time</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.victory.solveTime}</p>
             <p className="font-mono-num text-xl font-bold mt-0.5">
               {formatDuration(timeMs)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Undos Used</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.victory.undosUsed}</p>
             <p className="font-mono-num text-xl font-bold mt-0.5">{undoCount}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Daily Streak</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t.victory.dailyStreak}</p>
             <p className="font-mono-num text-xl font-bold mt-0.5 inline-flex items-center gap-1">
               <Flame className="w-4 h-4 text-orange-500" />
               <span>{streak.currentStreak}d</span>
@@ -94,7 +104,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
           </div>
         </div>
 
-        {adaptiveResult?.reason && (
+        {adaptiveNotice && (
           <p
             className={`mt-4 text-xs font-medium px-3 py-2 rounded-xl ${
               isPlayful
@@ -102,7 +112,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                 : 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-900'
             }`}
           >
-            Adaptive Difficulty: {adaptiveResult.reason}
+            {t.victory.adaptivePrefix}: {adaptiveNotice}
           </p>
         )}
 
@@ -116,8 +126,8 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
                 : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950'
             }`}
           >
-            <span>Next Puzzle ({DIFFICULTY_LABELS[nextDiff]})</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>{t.victory.nextPuzzleBtn(t.difficulty[nextDiff])}</span>
+            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </button>
 
           {!isDaily && !dailyCompletedToday && (
@@ -127,7 +137,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
               className="w-full min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Calendar className="w-4 h-4" />
-              <span>Play Today&apos;s Daily Puzzle</span>
+              <span>{t.victory.playDailyToday}</span>
             </button>
           )}
 
@@ -136,7 +146,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
             onClick={onInspectBoard}
             className="w-full min-h-[40px] px-4 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
           >
-            View Completed Board
+            {t.victory.viewBoard}
           </button>
         </div>
       </motion.div>

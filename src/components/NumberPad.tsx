@@ -1,5 +1,6 @@
 import React from 'react';
 import { Eraser, Pencil, RotateCcw, Undo2 } from 'lucide-react';
+import type { Translations } from '../i18n/translations';
 import type { ThemeId } from '../types/sudoku';
 
 interface NumberPadProps {
@@ -9,6 +10,7 @@ interface NumberPadProps {
   undoCount: number;
   disabled: boolean;
   theme: ThemeId;
+  t: Translations;
   onDigit: (digit: number) => void;
   onErase: () => void;
   onUndo: () => void;
@@ -23,6 +25,7 @@ export const NumberPad: React.FC<NumberPadProps> = ({
   undoCount,
   disabled,
   theme,
+  t,
   onDigit,
   onErase,
   onUndo,
@@ -31,7 +34,6 @@ export const NumberPad: React.FC<NumberPadProps> = ({
 }) => {
   const isPlayful = theme === 'playful';
 
-  // Count how many times each digit 1..9 appears on the board
   const digitCounts = new Array<number>(10).fill(0);
   for (const val of board) {
     if (val >= 1 && val <= 9) digitCounts[val]++;
@@ -57,7 +59,8 @@ export const NumberPad: React.FC<NumberPadProps> = ({
         >
           <Undo2 className="w-4 h-4 mb-0.5" />
           <span className="whitespace-nowrap">
-            Undo{undoCount > 0 ? ` (${undoCount})` : ''}
+            {t.keypad.undo}
+            {undoCount > 0 ? ` (${undoCount})` : ''}
           </span>
         </button>
 
@@ -68,7 +71,7 @@ export const NumberPad: React.FC<NumberPadProps> = ({
           className={`flex flex-col items-center justify-center min-h-[48px] py-1.5 px-2 rounded-xl text-xs font-medium transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
         >
           <Eraser className="w-4 h-4 mb-0.5" />
-          <span className="whitespace-nowrap">Erase</span>
+          <span className="whitespace-nowrap">{t.keypad.erase}</span>
         </button>
 
         <button
@@ -82,7 +85,7 @@ export const NumberPad: React.FC<NumberPadProps> = ({
         >
           <Pencil className="w-4 h-4 mb-0.5" />
           <span className="whitespace-nowrap">
-            Notes {notesMode ? 'On' : 'Off'}
+            {t.keypad.notes} {notesMode ? t.keypad.on : t.keypad.off}
           </span>
         </button>
 
@@ -90,16 +93,15 @@ export const NumberPad: React.FC<NumberPadProps> = ({
           type="button"
           onClick={onRestartBoard}
           disabled={disabled}
-          title="Clear your entries and restart this puzzle"
           className={`flex flex-col items-center justify-center min-h-[48px] py-1.5 px-2 rounded-xl text-xs font-medium transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
         >
           <RotateCcw className="w-4 h-4 mb-0.5" />
-          <span className="whitespace-nowrap">Reset</span>
+          <span className="whitespace-nowrap">{t.keypad.reset}</span>
         </button>
       </div>
 
-      {/* Tactile Digit Keypad: 5-col on mobile (>=56x48px hitbox), 3-col on desktop */}
-      <div className="grid grid-cols-5 lg:grid-cols-3 gap-2">
+      {/* Tactile Digit Keypad: LTR order 1..9 */}
+      <div dir="ltr" className="grid grid-cols-5 lg:grid-cols-3 gap-2">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
           const remaining = Math.max(0, 9 - digitCounts[num]);
           const completed = remaining === 0;
@@ -123,22 +125,23 @@ export const NumberPad: React.FC<NumberPadProps> = ({
                 {num}
               </span>
               <span className="font-mono-num text-[10px] mt-0.5 opacity-60 leading-none">
-                {completed ? 'done' : `${remaining} left`}
+                {completed ? t.keypad.done : `${remaining} ${t.keypad.left}`}
               </span>
             </button>
           );
         })}
 
-        {/* 10th slot on mobile 5-col grid fills row 2 cleanly with quick Notes toggle or Erase */}
         <button
           type="button"
           onClick={onErase}
           disabled={disabled}
-          aria-label="Clear cell"
+          aria-label={t.keypad.erase}
           className={`lg:hidden flex flex-col items-center justify-center min-h-[50px] rounded-xl border transition-transform active:scale-[0.97] cursor-pointer disabled:opacity-40 ${actionBtnBase}`}
         >
           <Eraser className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5 opacity-70 leading-none">Clear</span>
+          <span className="text-[10px] mt-0.5 opacity-70 leading-none">
+            {t.keypad.clear}
+          </span>
         </button>
       </div>
     </div>

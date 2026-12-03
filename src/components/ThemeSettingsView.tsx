@@ -1,45 +1,30 @@
 import React, { useRef, useState } from 'react';
-import { Check, ImagePlus, Palette, Smartphone, Trash2, Volume2 } from 'lucide-react';
+import { Check, Globe, ImagePlus, Palette, Smartphone, Trash2, Volume2 } from 'lucide-react';
+import { LANGUAGE_OPTIONS, type Translations } from '../i18n/translations';
 import type { ThemeId, UserPreferences } from '../types/sudoku';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface ThemeSettingsViewProps {
   preferences: UserPreferences;
   customBgUrl: string | null;
+  t: Translations;
   onUpdatePreferences: (patch: Partial<UserPreferences>) => void;
   onUploadBackground: (file: File) => Promise<void>;
   onClearBackground: () => Promise<void>;
 }
 
-const THEME_OPTIONS: Array<{
-  id: ThemeId;
-  name: string;
-  description: string;
-  swatches: [string, string, string];
-}> = [
-  {
-    id: 'minimal-light',
-    name: 'Minimalist Light',
-    description: 'Clean warm-slate paper surface for focused daylight practice.',
-    swatches: ['#F8FAFC', '#FFFFFF', '#2563EB'],
-  },
-  {
-    id: 'minimal-dark',
-    name: 'Minimalist Dark',
-    description: 'Low-glare deep slate canvas ideal for evening concentration.',
-    swatches: ['#0F172A', '#1E293B', '#60A5FA'],
-  },
-  {
-    id: 'playful',
-    name: 'Playful Color',
-    description: 'Sunlit ivory with upbeat coral and mint accents.',
-    swatches: ['#FFFDF7', '#ECFDF5', '#F97316'],
-  },
-];
+const THEME_SWATCHES: Record<ThemeId, [string, string, string]> = {
+  'minimal-light': ['#F8FAFC', '#FFFFFF', '#2563EB'],
+  'minimal-dark': ['#0F172A', '#1E293B', '#60A5FA'],
+  playful: ['#FFFDF7', '#ECFDF5', '#F97316'],
+};
+
+const THEME_IDS: ThemeId[] = ['minimal-light', 'minimal-dark', 'playful'];
 
 export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
   preferences,
   customBgUrl,
+  t,
   onUpdatePreferences,
   onUploadBackground,
   onClearBackground,
@@ -72,29 +57,79 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-          Themes, Backdrop & App Install
+          {t.themes.title}
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Customize your focus palette, upload an offline wallpaper, or install MindGrid to your home screen.
+          {t.themes.subtitle}
         </p>
       </div>
+
+      {/* Language Selector */}
+      <section className={`p-5 space-y-4 ${cardClass}`}>
+        <div className="flex items-center gap-2">
+          <Globe className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+          <div>
+            <h2 className="font-display text-base font-semibold">
+              {t.themes.languageSectionTitle}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              {t.themes.languageSectionDesc}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {LANGUAGE_OPTIONS.map((lang) => {
+            const active = preferences.language === lang.code;
+            return (
+              <button
+                key={lang.code}
+                type="button"
+                onClick={() => onUpdatePreferences({ language: lang.code })}
+                className={`flex items-center justify-between gap-3 p-4 rounded-xl border text-start transition-all cursor-pointer ${
+                  active
+                    ? isPlayful
+                      ? 'border-orange-500 ring-2 ring-orange-500/20 bg-orange-50/40'
+                      : 'border-blue-600 dark:border-blue-400 ring-2 ring-blue-500/20 bg-blue-50/40 dark:bg-blue-950/30'
+                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                }`}
+              >
+                <div>
+                  <p className="font-display text-base font-semibold">{lang.nativeLabel}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    {lang.label}
+                  </p>
+                </div>
+                {active && (
+                  <Check
+                    className={`w-4 h-4 shrink-0 ${
+                      isPlayful ? 'text-orange-600' : 'text-blue-600 dark:text-blue-400'
+                    }`}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Theme Selector */}
       <section className={`p-5 space-y-4 ${cardClass}`}>
         <div className="flex items-center gap-2">
           <Palette className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-          <h2 className="font-display text-base font-semibold">Color Theme</h2>
+          <h2 className="font-display text-base font-semibold">{t.themes.colorTheme}</h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {THEME_OPTIONS.map((opt) => {
-            const active = preferences.theme === opt.id;
+          {THEME_IDS.map((id) => {
+            const active = preferences.theme === id;
+            const copy = t.themes.themeItems[id];
             return (
               <button
-                key={opt.id}
+                key={id}
                 type="button"
-                onClick={() => onUpdatePreferences({ theme: opt.id })}
-                className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                onClick={() => onUpdatePreferences({ theme: id })}
+                className={`text-start p-4 rounded-xl border transition-all cursor-pointer ${
                   active
                     ? isPlayful
                       ? 'border-orange-500 ring-2 ring-orange-500/20 bg-orange-50/40'
@@ -104,7 +139,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    {opt.swatches.map((hex) => (
+                    {THEME_SWATCHES[id].map((hex) => (
                       <span
                         key={hex}
                         className="w-4 h-4 rounded-full border border-black/10"
@@ -120,9 +155,9 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                     />
                   )}
                 </div>
-                <p className="font-display text-sm font-semibold mt-3">{opt.name}</p>
+                <p className="font-display text-sm font-semibold mt-3">{copy.name}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  {opt.description}
+                  {copy.description}
                 </p>
               </button>
             );
@@ -134,9 +169,9 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
       <section className={`p-5 space-y-4 ${cardClass}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-base font-semibold">Custom Board Background</h2>
+            <h2 className="font-display text-base font-semibold">{t.themes.customBgTitle}</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Compressed and saved locally in IndexedDB — works completely offline.
+              {t.themes.customBgDesc}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -158,7 +193,13 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
               }`}
             >
               <ImagePlus className="w-4 h-4" />
-              <span>{uploading ? 'Saving...' : customBgUrl ? 'Change Image' : 'Upload Image'}</span>
+              <span>
+                {uploading
+                  ? t.themes.saving
+                  : customBgUrl
+                  ? t.themes.changeImage
+                  : t.themes.uploadImage}
+              </span>
             </button>
 
             {customBgUrl && (
@@ -168,7 +209,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 className="min-h-[42px] px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
-                <span>Remove</span>
+                <span>{t.themes.remove}</span>
               </button>
             )}
           </div>
@@ -183,7 +224,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
             <div className="h-28 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 relative">
               <img
                 src={customBgUrl}
-                alt="Custom uploaded backdrop preview"
+                alt=""
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
@@ -191,14 +232,14 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 className="absolute inset-0 bg-slate-950"
                 style={{ opacity: preferences.bgDim / 100 }}
               />
-              <span className="absolute bottom-2 left-2.5 text-xs font-medium text-white">
-                Scrim preview
+              <span className="absolute bottom-2 start-2.5 text-xs font-medium text-white">
+                {t.themes.scrimPreview}
               </span>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-medium">
-                <span>Backdrop Scrim Contrast</span>
+                <span>{t.themes.scrimContrast}</span>
                 <span className="font-mono-num">{preferences.bgDim}%</span>
               </div>
               <input
@@ -210,7 +251,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 className="w-full accent-blue-600 cursor-pointer"
               />
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Adjust dimness so board numerals remain sharp over bright photos.
+                {t.themes.scrimHint}
               </p>
             </div>
           </div>
@@ -222,19 +263,20 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
         <section className={`p-5 space-y-4 ${cardClass}`}>
           <div className="flex items-center gap-2">
             <Volume2 className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <h2 className="font-display text-base font-semibold">Gameplay Preferences</h2>
+            <h2 className="font-display text-base font-semibold">{t.themes.gameplayPrefs}</h2>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium">Highlight Rule Conflicts</p>
+                <p className="text-sm font-medium">{t.themes.highlightConflictsTitle}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Flag duplicate digits in a row, column, or 3x3 box.
+                  {t.themes.highlightConflictsDesc}
                 </p>
               </div>
               <button
                 type="button"
+                dir="ltr"
                 role="switch"
                 aria-checked={preferences.highlightConflicts}
                 onClick={() =>
@@ -258,13 +300,14 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
 
             <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-200/60 dark:border-slate-800">
               <div>
-                <p className="text-sm font-medium">Subtle Sound Effects</p>
+                <p className="text-sm font-medium">{t.themes.soundTitle}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Soft chimes on placement, undo, and puzzle victory.
+                  {t.themes.soundDesc}
                 </p>
               </div>
               <button
                 type="button"
+                dir="ltr"
                 role="switch"
                 aria-checked={preferences.soundEnabled}
                 onClick={() =>
@@ -292,14 +335,14 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <Smartphone className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-              <h2 className="font-display text-base font-semibold">Offline Android PWA</h2>
+              <h2 className="font-display text-base font-semibold">{t.themes.pwaTitle}</h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-              Install MindGrid to your Android home screen for full-screen standalone play with cached puzzles and zero internet required.
+              {t.themes.pwaDesc}
             </p>
           </div>
           <div>
-            <PWAInstallButton theme={preferences.theme} variant="card" />
+            <PWAInstallButton theme={preferences.theme} t={t} variant="card" />
           </div>
         </section>
       </div>
