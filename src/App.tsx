@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
+  Coffee,
   Flame,
   Grid3X3,
   History,
+  Mail,
   Palette,
   Pause,
   Play,
@@ -50,6 +52,7 @@ import { HistoryView } from './components/HistoryView';
 import { ThemeSettingsView } from './components/ThemeSettingsView';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { ContactModal } from './components/ContactModal';
 
 function emptyNotes(): number[][] {
   return Array.from({ length: 81 }, () => []);
@@ -98,6 +101,7 @@ export default function App() {
   const [game, setGame] = useState<ActiveGame | null>(null);
   const [status, setStatus] = useState<GameStatus>('PLAYING');
   const [showVictoryModal, setShowVictoryModal] = useState(false);
+  const [showContactModal, setShowContactModal] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [notesMode, setNotesMode] = useState(false);
   const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFERENCES);
@@ -899,6 +903,50 @@ export default function App() {
         )}
       </main>
 
+      {/* Bottom Support Footer */}
+      <footer className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-2 pb-20 md:pb-6">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-3 py-4 border-t text-xs ${
+            customBgUrl
+              ? 'border-white/25 text-white/90'
+              : isPlayful
+              ? 'border-teal-200/80 text-slate-600'
+              : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
+          }`}
+        >
+          <span>MindGrid Sudoku · Offline mind practice</span>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setShowContactModal(true)}
+              className={`inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                customBgUrl
+                  ? 'bg-white/90 text-slate-900 border-white/40 hover:bg-white'
+                  : isPlayful
+                  ? 'bg-white hover:bg-sky-50 text-slate-800 border-teal-200'
+                  : 'bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-800'
+              }`}
+            >
+              <Mail className="w-4 h-4 shrink-0" />
+              <span>Contact Me</span>
+            </button>
+            <a
+              href="https://www.coffeebede.com/galaxy66"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                isPlayful
+                  ? 'bg-orange-500 hover:bg-orange-600 text-white'
+                  : 'bg-amber-600 hover:bg-amber-700 text-white'
+              }`}
+            >
+              <Coffee className="w-4 h-4 shrink-0" />
+              <span>Give Me Coffee</span>
+            </a>
+          </div>
+        </div>
+      </footer>
+
       {/* Mobile Fixed Bottom Navigation (56px, well below 15% mobile height cap) */}
       <nav
         aria-label="Mobile navigation"
@@ -971,6 +1019,13 @@ export default function App() {
           }
           onPlayDaily={handlePlayDaily}
           onInspectBoard={() => setShowVictoryModal(false)}
+        />
+      )}
+
+      {showContactModal && (
+        <ContactModal
+          theme={preferences.theme}
+          onClose={() => setShowContactModal(false)}
         />
       )}
 
