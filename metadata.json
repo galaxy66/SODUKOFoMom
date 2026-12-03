@@ -1,0 +1,6 @@
+{
+  "name": "MindGrid Sudoku",
+  "description": "Offline-first endless Sudoku mind practice PWA with unique-solution puzzles, daily challenges, adaptive difficulty, local streaks, and custom themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

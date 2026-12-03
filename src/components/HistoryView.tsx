@@ -1,0 +1,208 @@
+import React from 'react';
+import { Calendar, CheckCircle2, Flame, Play, TrendingUp } from 'lucide-react';
+import { DIFFICULTY_LABELS, formatDuration, getDailyPuzzleConfig } from '../engine/sudokuEngine';
+import type { GameHistoryEntry, StreakState, ThemeId } from '../types/sudoku';
+
+interface HistoryViewProps {
+  history: GameHistoryEntry[];
+  streak: StreakState;
+  adaptiveDifficulty: boolean;
+  dailyCompletedToday: boolean;
+  theme: ThemeId;
+  onToggleAdaptive: () => void;
+  onPlayDaily: () => void;
+}
+
+export const HistoryView: React.FC<HistoryViewProps> = ({
+  history,
+  streak,
+  adaptiveDifficulty,
+  dailyCompletedToday,
+  theme,
+  onToggleAdaptive,
+  onPlayDaily,
+}) => {
+  const isPlayful = theme === 'playful';
+  const dailyCfg = getDailyPuzzleConfig();
+
+  const fastestMs =
+    history.length > 0
+      ? Math.min(...history.map((h) => h.timeMs))
+      : null;
+
+  const avgUndo =
+    history.length > 0
+      ? (history.reduce((s, h) => s + h.undoCount, 0) / history.length).toFixed(1)
+      : '—';
+
+  const cardClass = isPlayful
+    ? 'bg-white/95 border border-teal-200/80 rounded-2xl'
+    : 'bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-2xl';
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+            Practice Log & Streak
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Stored offline on this device and ready to sync when cloud accounts arrive.
+          </p>
+        </div>
+      </div>
+
+      {/* 4-column unboxed stat strip */}
+      <div className={`grid grid-cols-2 sm:grid-cols-4 gap-6 p-5 ${cardClass}`}>
+        <div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Current Streak</p>
+          <p className="font-mono-num text-2xl font-bold mt-1 flex items-center gap-1.5">
+            <Flame className="w-5 h-5 text-orange-500 shrink-0" />
+            <span>{streak.currentStreak}d</span>
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Best Streak</p>
+          <p className="font-mono-num text-2xl font-bold mt-1">{streak.bestStreak}d</p>
+        </div>
+        <div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Puzzles Solved</p>
+          <p className="font-mono-num text-2xl font-bold mt-1">{history.length}</p>
+        </div>
+        <div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">Fastest Solve</p>
+          <p className="font-mono-num text-2xl font-bold mt-1">
+            {fastestMs !== null ? formatDuration(fastestMs) : '—'}
+          </p>
+        </div>
+      </div>
+
+      {/* Daily Challenge & Adaptive Difficulty Row */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className={`p-5 flex items-center justify-between gap-4 ${cardClass}`}>
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Daily Seed · {dailyCfg.dateKey}</span>
+            </div>
+            <h2 className="font-display text-lg font-semibold mt-1">
+              Today&apos;s Daily ({DIFFICULTY_LABELS[dailyCfg.difficulty]})
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              {dailyCompletedToday
+                ? 'Completed today — streak updated.'
+                : 'Same deterministic board for everyone today.'}
+            </p>
+          </div>
+          {dailyCompletedToday ? (
+            <div className="flex items-center gap-1.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+              <CheckCircle2 className="w-5 h-5" />
+              <span>Done</span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onPlayDaily}
+              className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
+                isPlayful
+                  ? 'bg-orange-500 hover:bg-orange-600 text-white'
+                  : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950'
+              }`}
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>Play</span>
+            </button>
+          )}
+        </div>
+
+        <div className={`p-5 flex items-center justify-between gap-4 ${cardClass}`}>
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>Flow Calibration</span>
+            </div>
+            <h2 className="font-display text-lg font-semibold mt-1">
+              Adaptive Difficulty
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Adjusts Next Puzzle tier from recent solve speed & undos (avg {avgUndo}).
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={adaptiveDifficulty}
+            onClick={onToggleAdaptive}
+            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+              adaptiveDifficulty
+                ? isPlayful
+                  ? 'bg-orange-500'
+                  : 'bg-blue-600 dark:bg-blue-500'
+                : 'bg-slate-300 dark:bg-slate-700'
+            }`}
+          >
+            <span
+              className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                adaptiveDifficulty ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* Solved History Table */}
+      <div className={`overflow-hidden ${cardClass}`}>
+        <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+          <h2 className="font-display text-base font-semibold">Recent Solves</h2>
+          <span className="text-xs text-slate-500 dark:text-slate-400 font-mono-num">
+            {history.length} total
+          </span>
+        </div>
+
+        {history.length === 0 ? (
+          <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            No completed puzzles yet. Finish a board to start your local streak and solve log.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200/70 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                  <th className="py-3 px-5 font-medium">Mode</th>
+                  <th className="py-3 px-4 font-medium">Seed</th>
+                  <th className="py-3 px-4 font-medium">Time</th>
+                  <th className="py-3 px-4 font-medium">Undos</th>
+                  <th className="py-3 px-5 font-medium text-right">Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                {history.slice(0, 50).map((item) => (
+                  <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td className="py-3 px-5 font-medium whitespace-nowrap">
+                      {item.isDaily
+                        ? `Daily · ${DIFFICULTY_LABELS[item.difficulty]}`
+                        : DIFFICULTY_LABELS[item.difficulty]}
+                    </td>
+                    <td className="py-3 px-4 font-mono-num text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {item.seed}
+                    </td>
+                    <td className="py-3 px-4 font-mono-num font-semibold whitespace-nowrap">
+                      {formatDuration(item.timeMs)}
+                    </td>
+                    <td className="py-3 px-4 font-mono-num text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                      {item.undoCount}
+                    </td>
+                    <td className="py-3 px-5 font-mono-num text-xs text-slate-500 dark:text-slate-400 text-right whitespace-nowrap">
+                      {item.dateKey}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
