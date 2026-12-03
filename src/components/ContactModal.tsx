@@ -87,11 +87,11 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose })
             <div>
               <h2
                 id="contact-dialog-title"
-                className="font-display text-lg font-bold tracking-tight"
+                className="font-display text-xl font-bold tracking-tight"
               >
                 {t.contact.heading}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 {t.contact.subtitle}
               </p>
             </div>
@@ -111,15 +111,15 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose })
           <div className="mt-6 space-y-5">
             <div className="flex items-start gap-3 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200">
               <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
-              <div className="text-sm">
+              <div className="text-base">
                 <p className="font-semibold">{t.contact.sentTitle}</p>
-                <p className="mt-0.5 text-xs opacity-85">{t.contact.sentBody}</p>
+                <p className="mt-0.5 text-sm opacity-85">{t.contact.sentBody}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className={`w-full min-h-[44px] rounded-xl text-sm font-semibold cursor-pointer ${
+              className={`w-full min-h-[46px] rounded-xl text-base font-semibold cursor-pointer ${
                 isPlayful
                   ? 'bg-orange-500 hover:bg-orange-600 text-white'
                   : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
@@ -133,7 +133,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose })
             <div>
               <label
                 htmlFor="contact-title"
-                className="block text-xs font-semibold mb-1.5 text-slate-700 dark:text-slate-300"
+                className="block text-sm font-semibold mb-1.5 text-slate-700 dark:text-slate-300"
               >
                 {t.contact.titleLabel}
               </label>
@@ -145,14 +145,14 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose })
                 maxLength={140}
                 required
                 placeholder={t.contact.titlePlaceholder}
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full min-h-[46px] px-3.5 py-2 rounded-xl text-base border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
 
             <div>
               <label
                 htmlFor="contact-message"
-                className="block text-xs font-semibold mb-1.5 text-slate-700 dark:text-slate-300"
+                className="block text-sm font-semibold mb-1.5 text-slate-700 dark:text-slate-300"
               >
                 {t.contact.messageLabel}
               </label>
@@ -164,12 +164,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose })
                 maxLength={4000}
                 required
                 placeholder={t.contact.messagePlaceholder}
-                className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                className="w-full px-3.5 py-2.5 rounded-xl text-base border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
               />
             </div>
 
             {error && (
-              <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+              <p className="text-sm font-medium text-rose-600 dark:text-rose-400">
                 {error}
               </p>
             )}
@@ -179,14 +179,14 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose })
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
-                className="min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+                className="min-h-[46px] px-4 py-2 rounded-xl text-base font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
               >
                 {t.contact.cancel}
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className={`min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 transition-colors ${
+                className={`min-h-[46px] px-5 py-2 rounded-xl text-base font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 transition-colors ${
                   isPlayful
                     ? 'bg-orange-500 hover:bg-orange-600 text-white'
                     : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950'

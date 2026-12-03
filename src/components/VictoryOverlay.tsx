@@ -73,11 +73,11 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
               {isPlayful ? <Sparkles className="w-6 h-6" /> : <Trophy className="w-6 h-6" />}
             </div>
             <div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                 {isDaily ? t.victory.dailyChallenge : t.difficulty[difficulty]} · {t.victory.seed}{' '}
                 <span className="font-mono-num">{seed}</span>
               </p>
-              <h2 className="font-display text-2xl font-bold tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
                 {t.victory.puzzleSolved}
               </h2>
             </div>
@@ -86,19 +86,19 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
 
         <div className="mt-6 grid grid-cols-3 gap-4 py-4 border-y border-slate-200/80 dark:border-slate-800">
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t.victory.solveTime}</p>
-            <p className="font-mono-num text-xl font-bold mt-0.5">
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t.victory.solveTime}</p>
+            <p className="font-mono-num text-2xl font-bold mt-0.5">
               {formatDuration(timeMs)}
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t.victory.undosUsed}</p>
-            <p className="font-mono-num text-xl font-bold mt-0.5">{undoCount}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t.victory.undosUsed}</p>
+            <p className="font-mono-num text-2xl font-bold mt-0.5">{undoCount}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t.victory.dailyStreak}</p>
-            <p className="font-mono-num text-xl font-bold mt-0.5 inline-flex items-center gap-1">
-              <Flame className="w-4 h-4 text-orange-500" />
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t.victory.dailyStreak}</p>
+            <p className="font-mono-num text-2xl font-bold mt-0.5 inline-flex items-center gap-1">
+              <Flame className="w-5 h-5 text-orange-500" />
               <span>{streak.currentStreak}d</span>
             </p>
           </div>
@@ -106,7 +106,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
 
         {adaptiveNotice && (
           <p
-            className={`mt-4 text-xs font-medium px-3 py-2 rounded-xl ${
+            className={`mt-4 text-sm font-medium px-3.5 py-2.5 rounded-xl ${
               isPlayful
                 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                 : 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-900'
@@ -120,7 +120,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
           <button
             type="button"
             onClick={() => onNextPuzzle(nextDiff)}
-            className={`w-full min-h-[48px] px-5 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer ${
+            className={`w-full min-h-[50px] px-5 py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer ${
               isPlayful
                 ? 'bg-orange-500 hover:bg-orange-600 text-white'
                 : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950'
@@ -134,7 +134,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
             <button
               type="button"
               onClick={onPlayDaily}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl text-base font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Calendar className="w-4 h-4" />
               <span>{t.victory.playDailyToday}</span>
@@ -144,7 +144,7 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
           <button
             type="button"
             onClick={onInspectBoard}
-            className="w-full min-h-[40px] px-4 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
+            className="w-full min-h-[42px] px-4 py-2 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
           >
             {t.victory.viewBoard}
           </button>

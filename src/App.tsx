@@ -7,10 +7,12 @@ import {
   Grid3X3,
   History,
   Mail,
+  Moon,
   Palette,
   Pause,
   Play,
   Plus,
+  Sun,
 } from 'lucide-react';
 import {
   DIFFICULTIES,
@@ -571,6 +573,13 @@ export default function App() {
   }, []);
 
   const isPlayful = preferences.theme === 'playful';
+  const isDark = preferences.theme === 'minimal-dark';
+  const handleToggleLightDark = useCallback(() => {
+    updatePreferences({
+      theme: preferences.theme === 'minimal-dark' ? 'minimal-light' : 'minimal-dark',
+    });
+  }, [preferences.theme, updatePreferences]);
+
   const canvasThemeClass = isPlayful
     ? 'bg-[#FFFDF7] text-slate-900'
     : 'bg-[#F8FAFC] dark:bg-[#0F172A] text-slate-900 dark:text-slate-100';
@@ -611,12 +620,12 @@ export default function App() {
             : 'bg-white/90 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-element Brand Wordmark */}
           <button
             type="button"
             onClick={() => setActiveTab('play')}
-            className="font-display text-lg font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-display text-xl font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer"
           >
             {t.brand}
           </button>
@@ -624,7 +633,7 @@ export default function App() {
           {/* Zone 2: Concise single-line navigation links (Desktop) */}
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className="hidden md:flex items-center gap-7 text-base font-medium"
           >
             <button
               type="button"
@@ -674,27 +683,36 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: Single Primary Action */}
-          <div className="flex items-center shrink-0">
+          {/* Zone 3: Quick Light/Dark Toggle + Primary Action */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleLightDark}
+              aria-label={isDark ? t.nav.toLight : t.nav.toDark}
+              title={isDark ? t.nav.toLight : t.nav.toDark}
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            >
+              {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
             <PWAInstallButton theme={preferences.theme} t={t} variant="header" />
             <button
               type="button"
               onClick={() => startNewPuzzle(game.difficulty, false)}
-              className={`hidden md:inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ms-2 ${
+              className={`hidden md:inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isPlayful
                   ? 'bg-orange-500 hover:bg-orange-600 text-white'
                   : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90'
               }`}
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               <span>{t.nav.newPuzzle}</span>
             </button>
             <button
               type="button"
               onClick={handlePlayDaily}
-              className="md:hidden inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 whitespace-nowrap shrink-0 cursor-pointer"
+              className="md:hidden inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-4 h-4" />
               <span>{dailyCompletedToday ? t.nav.dailyDone : t.nav.daily}</span>
             </button>
           </div>
@@ -707,7 +725,7 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             <div className="lg:col-span-7 space-y-3.5">
               {/* Difficulty Segmented Control */}
-              <div className="max-w-[460px] mx-auto flex items-center justify-between gap-2">
+              <div className="max-w-[500px] mx-auto flex items-center justify-between gap-2">
                 <div
                   role="tablist"
                   aria-label="Puzzle difficulty"
@@ -726,7 +744,7 @@ export default function App() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => startNewPuzzle(diff, false)}
-                        className={`flex-1 min-h-[36px] px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`flex-1 min-h-[42px] px-3 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
                             ? isPlayful
                               ? 'bg-white text-orange-600 shadow-xs'
@@ -743,7 +761,7 @@ export default function App() {
                     role="tab"
                     aria-selected={game.isDaily}
                     onClick={handlePlayDaily}
-                    className={`flex-1 min-h-[36px] px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`flex-1 min-h-[42px] px-3 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       game.isDaily
                         ? isPlayful
                           ? 'bg-orange-500 text-white shadow-xs'
@@ -758,13 +776,13 @@ export default function App() {
 
               {/* Quiet Unboxed Game Metadata + Timer */}
               <div
-                className={`max-w-[460px] mx-auto flex items-center justify-between gap-4 px-3 py-2 rounded-xl ${
+                className={`max-w-[500px] mx-auto flex items-center justify-between gap-4 px-3 py-2 rounded-xl ${
                   customBgUrl
                     ? 'bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm'
                     : ''
                 }`}
               >
-                <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
+                <div className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 truncate">
                   <span>
                     {game.isDaily
                       ? `${t.nav.daily} · ${t.difficulty[game.difficulty]}`
@@ -774,13 +792,13 @@ export default function App() {
                   <span className="font-mono-num">{game.seed}</span>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1 font-mono-num">
-                    <Flame className="w-3.5 h-3.5 text-orange-500" />
+                    <Flame className="w-4 h-4 text-orange-500" />
                     {streak.currentStreak}d
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-mono-num text-sm font-semibold">
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <span className="font-mono-num text-lg font-bold">
                     {formatDuration(game.elapsedMs)}
                   </span>
                   {status !== 'SOLVED' && (
@@ -792,12 +810,12 @@ export default function App() {
                       aria-label={
                         status === 'PAUSED' ? t.board.resumeTimer : t.board.pauseTimer
                       }
-                      className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                     >
                       {status === 'PAUSED' ? (
-                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <Play className="w-4 h-4 fill-current" />
                       ) : (
-                        <Pause className="w-3.5 h-3.5" />
+                        <Pause className="w-4 h-4" />
                       )}
                     </button>
                   )}
@@ -826,17 +844,17 @@ export default function App() {
             <div className="lg:col-span-5 space-y-5 lg:pt-12">
               {status === 'SOLVED' && !showVictoryModal && (
                 <div
-                  className={`max-w-[460px] mx-auto p-4 rounded-2xl border flex items-center justify-between gap-4 ${
+                  className={`max-w-[500px] mx-auto p-4 rounded-2xl border flex items-center justify-between gap-4 ${
                     isPlayful
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
                       : 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800'
                   }`}
                 >
                   <div>
-                    <p className="font-display text-sm font-semibold">
+                    <p className="font-display text-base font-semibold">
                       {t.board.boardComplete}
                     </p>
-                    <p className="text-xs opacity-80 font-mono-num">
+                    <p className="text-sm opacity-80 font-mono-num">
                       {formatDuration(game.elapsedMs)} · {game.undoCount}{' '}
                       {t.board.undosSuffix}
                     </p>
@@ -849,7 +867,7 @@ export default function App() {
                         false
                       )
                     }
-                    className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer ${
+                    className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer ${
                       isPlayful
                         ? 'bg-orange-500 text-white hover:bg-orange-600'
                         : 'bg-blue-600 text-white hover:bg-blue-700'
@@ -861,7 +879,7 @@ export default function App() {
               )}
 
               <div
-                className={`max-w-[460px] mx-auto p-4 rounded-2xl ${
+                className={`max-w-[500px] mx-auto p-4 rounded-2xl ${
                   customBgUrl
                     ? 'bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/70 dark:border-slate-800'
                     : ''
@@ -882,7 +900,7 @@ export default function App() {
                   onRestartBoard={handleRestartBoard}
                 />
 
-                <p className="hidden lg:block mt-5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="hidden lg:block mt-5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
                   {t.board.shortcuts}
                 </p>
               </div>
@@ -920,7 +938,7 @@ export default function App() {
       {/* Bottom Support & Language Footer */}
       <footer className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-2 pb-20 md:pb-6">
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 py-4 border-t text-xs ${
+          className={`flex flex-wrap items-center justify-between gap-3 py-4 border-t text-sm ${
             customBgUrl
               ? 'border-white/25 text-white/90'
               : isPlayful
@@ -930,8 +948,8 @@ export default function App() {
         >
           <span>{t.footer.tagline}</span>
           <div className="flex flex-wrap items-center gap-2.5">
-            <label className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100">
-              <Globe className="w-3.5 h-3.5 opacity-70 shrink-0" />
+            <label className="inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100">
+              <Globe className="w-4 h-4 opacity-70 shrink-0" />
               <span className="sr-only">{t.footer.languageLabel}</span>
               <select
                 aria-label={t.footer.languageLabel}
@@ -939,7 +957,7 @@ export default function App() {
                 onChange={(e) =>
                   updatePreferences({ language: e.target.value as LanguageCode })
                 }
-                className="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer"
+                className="bg-transparent text-sm font-semibold focus:outline-none cursor-pointer"
               >
                 {LANGUAGE_OPTIONS.map((opt) => (
                   <option
@@ -956,7 +974,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowContactModal(true)}
-              className={`inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 customBgUrl
                   ? 'bg-white/90 text-slate-900 border-white/40 hover:bg-white'
                   : isPlayful
@@ -972,7 +990,7 @@ export default function App() {
               href="https://www.coffeebede.com/galaxy66"
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 isPlayful
                   ? 'bg-orange-500 hover:bg-orange-600 text-white'
                   : 'bg-amber-600 hover:bg-amber-700 text-white'
@@ -988,7 +1006,7 @@ export default function App() {
       {/* Mobile Fixed Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className={`md:hidden fixed bottom-0 left-0 right-0 z-30 h-14 border-t backdrop-blur-md grid grid-cols-3 items-center ${
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-30 h-16 border-t backdrop-blur-md grid grid-cols-3 items-center ${
           isPlayful
             ? 'bg-[#FFFDF7]/95 border-teal-200/80'
             : 'bg-white/90 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800'
@@ -997,7 +1015,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setActiveTab('play')}
-          className={`flex flex-col items-center justify-center h-full text-[11px] font-medium cursor-pointer ${
+          className={`flex flex-col items-center justify-center h-full text-xs font-medium cursor-pointer ${
             activeTab === 'play'
               ? isPlayful
                 ? 'text-orange-600'
@@ -1012,7 +1030,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setActiveTab('history')}
-          className={`flex flex-col items-center justify-center h-full text-[11px] font-medium cursor-pointer ${
+          className={`flex flex-col items-center justify-center h-full text-xs font-medium cursor-pointer ${
             activeTab === 'history'
               ? isPlayful
                 ? 'text-orange-600'
@@ -1027,7 +1045,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setActiveTab('themes')}
-          className={`flex flex-col items-center justify-center h-full text-[11px] font-medium cursor-pointer ${
+          className={`flex flex-col items-center justify-center h-full text-xs font-medium cursor-pointer ${
             activeTab === 'themes'
               ? isPlayful
                 ? 'text-orange-600'

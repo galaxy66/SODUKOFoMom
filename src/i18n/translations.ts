@@ -10,6 +10,8 @@ export interface Translations {
     history: string;
     themes: string;
     newPuzzle: string;
+    toDark: string;
+    toLight: string;
   };
   difficulty: Record<Difficulty, string>;
   board: {
@@ -149,6 +151,8 @@ const EN: Translations = {
     history: 'History',
     themes: 'Themes',
     newPuzzle: 'New Puzzle',
+    toDark: 'Switch to Dark theme',
+    toLight: 'Switch to Light theme',
   },
   difficulty: {
     easy: 'Easy',
@@ -306,6 +310,8 @@ const FA: Translations = {
     history: 'تاریخچه',
     themes: 'ظاهر و زبان',
     newPuzzle: 'جدول جدید',
+    toDark: 'تغییر به حالت تیره',
+    toLight: 'تغییر به حالت روشن',
   },
   difficulty: {
     easy: 'آسان',

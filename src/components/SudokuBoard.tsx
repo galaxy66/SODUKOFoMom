@@ -45,7 +45,7 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
     : 'border-2 border-slate-800 dark:border-slate-300 bg-white/95 dark:bg-slate-900/95 shadow-sm';
 
   return (
-    <div dir="ltr" className="relative w-full max-w-[460px] mx-auto select-none">
+    <div dir="ltr" className="relative w-full max-w-[500px] mx-auto select-none">
       <div
         role="grid"
         aria-label={t.board.ariaLabel}
@@ -137,7 +137,7 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
             >
               {status !== 'PAUSED' && val !== 0 ? (
                 <span
-                  className={`font-mono-num text-[clamp(1.1rem,3.6vw,1.65rem)] leading-none ${textClass}`}
+                  className={`font-mono-num text-[clamp(1.35rem,4.8vw,2.2rem)] leading-none ${textClass}`}
                 >
                   {val}
                 </span>
@@ -146,11 +146,11 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
                     <span
                       key={n}
-                      className={`font-mono-num flex items-center justify-center text-[clamp(0.5rem,1.45vw,0.68rem)] leading-none ${
+                      className={`font-mono-num flex items-center justify-center text-[clamp(0.6rem,1.7vw,0.82rem)] leading-none ${
                         cellNotes.includes(n)
                           ? isPlayful
                             ? 'text-teal-800 font-semibold'
-                            : 'text-slate-500 dark:text-slate-400 font-medium'
+                            : 'text-slate-600 dark:text-slate-300 font-semibold'
                           : 'opacity-0'
                       }`}
                     >
@@ -176,13 +176,13 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
           dir="auto"
           className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-2xl bg-slate-900/75 backdrop-blur-md text-white p-6 text-center"
         >
-          <Pause className="w-8 h-8 mb-3 opacity-90" />
-          <p className="font-display text-xl font-semibold">{t.board.pausedTitle}</p>
-          <p className="mt-1 text-sm text-slate-300">{t.board.pausedBody}</p>
+          <Pause className="w-9 h-9 mb-3 opacity-90" />
+          <p className="font-display text-2xl font-semibold">{t.board.pausedTitle}</p>
+          <p className="mt-1.5 text-base text-slate-300">{t.board.pausedBody}</p>
           <button
             type="button"
             onClick={onResume}
-            className={`mt-5 inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-xl text-sm font-semibold transition-transform active:scale-[0.98] cursor-pointer ${
+            className={`mt-5 inline-flex items-center gap-2 min-h-[48px] px-7 py-3 rounded-xl text-base font-semibold transition-transform active:scale-[0.98] cursor-pointer ${
               isPlayful
                 ? 'bg-orange-500 hover:bg-orange-400 text-white'
                 : 'bg-blue-500 hover:bg-blue-400 text-slate-950'

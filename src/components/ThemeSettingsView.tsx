@@ -56,10 +56,10 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
           {t.themes.title}
         </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-1.5 text-base text-slate-600 dark:text-slate-400">
           {t.themes.subtitle}
         </p>
       </div>
@@ -67,12 +67,12 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
       {/* Language Selector */}
       <section className={`p-5 space-y-4 ${cardClass}`}>
         <div className="flex items-center gap-2">
-          <Globe className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+          <Globe className="w-5 h-5 text-slate-500 dark:text-slate-400" />
           <div>
-            <h2 className="font-display text-base font-semibold">
+            <h2 className="font-display text-lg font-semibold">
               {t.themes.languageSectionTitle}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               {t.themes.languageSectionDesc}
             </p>
           </div>
@@ -95,14 +95,14 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 }`}
               >
                 <div>
-                  <p className="font-display text-base font-semibold">{lang.nativeLabel}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="font-display text-lg font-semibold">{lang.nativeLabel}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                     {lang.label}
                   </p>
                 </div>
                 {active && (
                   <Check
-                    className={`w-4 h-4 shrink-0 ${
+                    className={`w-5 h-5 shrink-0 ${
                       isPlayful ? 'text-orange-600' : 'text-blue-600 dark:text-blue-400'
                     }`}
                   />
@@ -116,8 +116,8 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
       {/* Theme Selector */}
       <section className={`p-5 space-y-4 ${cardClass}`}>
         <div className="flex items-center gap-2">
-          <Palette className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-          <h2 className="font-display text-base font-semibold">{t.themes.colorTheme}</h2>
+          <Palette className="w-5 h-5 text-slate-500 dark:text-slate-400" />
+          <h2 className="font-display text-lg font-semibold">{t.themes.colorTheme}</h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -142,21 +142,21 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                     {THEME_SWATCHES[id].map((hex) => (
                       <span
                         key={hex}
-                        className="w-4 h-4 rounded-full border border-black/10"
+                        className="w-5 h-5 rounded-full border border-black/10"
                         style={{ backgroundColor: hex }}
                       />
                     ))}
                   </div>
                   {active && (
                     <Check
-                      className={`w-4 h-4 ${
+                      className={`w-5 h-5 ${
                         isPlayful ? 'text-orange-600' : 'text-blue-600 dark:text-blue-400'
                       }`}
                     />
                   )}
                 </div>
-                <p className="font-display text-sm font-semibold mt-3">{copy.name}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                <p className="font-display text-base font-semibold mt-3">{copy.name}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                   {copy.description}
                 </p>
               </button>
@@ -169,8 +169,8 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
       <section className={`p-5 space-y-4 ${cardClass}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-base font-semibold">{t.themes.customBgTitle}</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <h2 className="font-display text-lg font-semibold">{t.themes.customBgTitle}</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               {t.themes.customBgDesc}
             </p>
           </div>
@@ -186,7 +186,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className={`min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-50 ${
+              className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-50 ${
                 isPlayful
                   ? 'bg-orange-500 hover:bg-orange-600 text-white'
                   : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950'
@@ -206,7 +206,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
               <button
                 type="button"
                 onClick={onClearBackground}
-                className="min-h-[42px] px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
                 <span>{t.themes.remove}</span>
@@ -216,7 +216,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
         </div>
 
         {uploadError && (
-          <p className="text-xs text-rose-600 dark:text-rose-400">{uploadError}</p>
+          <p className="text-sm text-rose-600 dark:text-rose-400">{uploadError}</p>
         )}
 
         {customBgUrl && (
@@ -232,13 +232,13 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 className="absolute inset-0 bg-slate-950"
                 style={{ opacity: preferences.bgDim / 100 }}
               />
-              <span className="absolute bottom-2 start-2.5 text-xs font-medium text-white">
+              <span className="absolute bottom-2 start-2.5 text-sm font-medium text-white">
                 {t.themes.scrimPreview}
               </span>
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-medium">
+              <div className="flex items-center justify-between text-sm font-medium">
                 <span>{t.themes.scrimContrast}</span>
                 <span className="font-mono-num">{preferences.bgDim}%</span>
               </div>
@@ -250,7 +250,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 onChange={(e) => onUpdatePreferences({ bgDim: Number(e.target.value) })}
                 className="w-full accent-blue-600 cursor-pointer"
               />
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 {t.themes.scrimHint}
               </p>
             </div>
@@ -262,15 +262,15 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <section className={`p-5 space-y-4 ${cardClass}`}>
           <div className="flex items-center gap-2">
-            <Volume2 className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <h2 className="font-display text-base font-semibold">{t.themes.gameplayPrefs}</h2>
+            <Volume2 className="w-5 h-5 text-slate-500 dark:text-slate-400" />
+            <h2 className="font-display text-lg font-semibold">{t.themes.gameplayPrefs}</h2>
           </div>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium">{t.themes.highlightConflictsTitle}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-base font-medium">{t.themes.highlightConflictsTitle}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   {t.themes.highlightConflictsDesc}
                 </p>
               </div>
@@ -300,8 +300,8 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
 
             <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-200/60 dark:border-slate-800">
               <div>
-                <p className="text-sm font-medium">{t.themes.soundTitle}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-base font-medium">{t.themes.soundTitle}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   {t.themes.soundDesc}
                 </p>
               </div>
@@ -334,10 +334,10 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
         <section className={`p-5 flex flex-col justify-between gap-4 ${cardClass}`}>
           <div>
             <div className="flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-              <h2 className="font-display text-base font-semibold">{t.themes.pwaTitle}</h2>
+              <Smartphone className="w-5 h-5 text-slate-500 dark:text-slate-400" />
+              <h2 className="font-display text-lg font-semibold">{t.themes.pwaTitle}</h2>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
               {t.themes.pwaDesc}
             </p>
           </div>

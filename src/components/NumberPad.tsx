@@ -48,16 +48,16 @@ export const NumberPad: React.FC<NumberPadProps> = ({
     : 'bg-blue-600 dark:bg-blue-500 text-white dark:text-slate-950 border-blue-600 dark:border-blue-500';
 
   return (
-    <div className="w-full max-w-[460px] mx-auto space-y-3">
+    <div className="w-full max-w-[500px] mx-auto space-y-3.5">
       {/* Action Bar */}
       <div className="grid grid-cols-4 gap-2">
         <button
           type="button"
           onClick={onUndo}
           disabled={disabled || !canUndo}
-          className={`flex flex-col items-center justify-center min-h-[48px] py-1.5 px-2 rounded-xl text-xs font-medium transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
+          className={`flex flex-col items-center justify-center min-h-[54px] py-2 px-2 rounded-xl text-sm font-semibold transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
         >
-          <Undo2 className="w-4 h-4 mb-0.5" />
+          <Undo2 className="w-5 h-5 mb-0.5" />
           <span className="whitespace-nowrap">
             {t.keypad.undo}
             {undoCount > 0 ? ` (${undoCount})` : ''}
@@ -68,9 +68,9 @@ export const NumberPad: React.FC<NumberPadProps> = ({
           type="button"
           onClick={onErase}
           disabled={disabled}
-          className={`flex flex-col items-center justify-center min-h-[48px] py-1.5 px-2 rounded-xl text-xs font-medium transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
+          className={`flex flex-col items-center justify-center min-h-[54px] py-2 px-2 rounded-xl text-sm font-semibold transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
         >
-          <Eraser className="w-4 h-4 mb-0.5" />
+          <Eraser className="w-5 h-5 mb-0.5" />
           <span className="whitespace-nowrap">{t.keypad.erase}</span>
         </button>
 
@@ -79,11 +79,11 @@ export const NumberPad: React.FC<NumberPadProps> = ({
           onClick={onToggleNotes}
           disabled={disabled}
           aria-pressed={notesMode}
-          className={`flex flex-col items-center justify-center min-h-[48px] py-1.5 px-2 rounded-xl text-xs font-medium transition-colors border disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${
+          className={`flex flex-col items-center justify-center min-h-[54px] py-2 px-2 rounded-xl text-sm font-semibold transition-colors border disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${
             notesMode ? notesActiveClass : actionBtnBase
           }`}
         >
-          <Pencil className="w-4 h-4 mb-0.5" />
+          <Pencil className="w-5 h-5 mb-0.5" />
           <span className="whitespace-nowrap">
             {t.keypad.notes} {notesMode ? t.keypad.on : t.keypad.off}
           </span>
@@ -93,15 +93,15 @@ export const NumberPad: React.FC<NumberPadProps> = ({
           type="button"
           onClick={onRestartBoard}
           disabled={disabled}
-          className={`flex flex-col items-center justify-center min-h-[48px] py-1.5 px-2 rounded-xl text-xs font-medium transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
+          className={`flex flex-col items-center justify-center min-h-[54px] py-2 px-2 rounded-xl text-sm font-semibold transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
         >
-          <RotateCcw className="w-4 h-4 mb-0.5" />
+          <RotateCcw className="w-5 h-5 mb-0.5" />
           <span className="whitespace-nowrap">{t.keypad.reset}</span>
         </button>
       </div>
 
       {/* Tactile Digit Keypad: LTR order 1..9 */}
-      <div dir="ltr" className="grid grid-cols-5 lg:grid-cols-3 gap-2">
+      <div dir="ltr" className="grid grid-cols-5 lg:grid-cols-3 gap-2.5">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
           const remaining = Math.max(0, 9 - digitCounts[num]);
           const completed = remaining === 0;
@@ -111,7 +111,7 @@ export const NumberPad: React.FC<NumberPadProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => onDigit(num)}
-              className={`flex flex-col items-center justify-center min-h-[50px] lg:min-h-[54px] rounded-xl border transition-transform active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`flex flex-col items-center justify-center min-h-[56px] lg:min-h-[62px] rounded-xl border transition-transform active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                 isPlayful
                   ? completed
                     ? 'bg-emerald-50/70 border-emerald-200 text-emerald-700/60'
@@ -121,10 +121,10 @@ export const NumberPad: React.FC<NumberPadProps> = ({
                   : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 shadow-xs'
               }`}
             >
-              <span className="font-mono-num text-xl font-semibold leading-none">
+              <span className="font-mono-num text-2xl sm:text-3xl font-bold leading-none">
                 {num}
               </span>
-              <span className="font-mono-num text-[10px] mt-0.5 opacity-60 leading-none">
+              <span className="font-mono-num text-xs mt-1 opacity-70 leading-none">
                 {completed ? t.keypad.done : `${remaining} ${t.keypad.left}`}
               </span>
             </button>
@@ -136,10 +136,10 @@ export const NumberPad: React.FC<NumberPadProps> = ({
           onClick={onErase}
           disabled={disabled}
           aria-label={t.keypad.erase}
-          className={`lg:hidden flex flex-col items-center justify-center min-h-[50px] rounded-xl border transition-transform active:scale-[0.97] cursor-pointer disabled:opacity-40 ${actionBtnBase}`}
+          className={`lg:hidden flex flex-col items-center justify-center min-h-[56px] rounded-xl border transition-transform active:scale-[0.97] cursor-pointer disabled:opacity-40 ${actionBtnBase}`}
         >
           <Eraser className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5 opacity-70 leading-none">
+          <span className="text-xs font-medium mt-1 opacity-80 leading-none">
             {t.keypad.clear}
           </span>
         </button>
