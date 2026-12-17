@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Calendar,
   Coffee,
   Flame,
@@ -49,6 +50,7 @@ import type {
   UserPreferences,
 } from './types/sudoku';
 import { soundFx } from './utils/sound';
+import { applyAccentCssVars, getEffectiveAccent } from './utils/themeColor';
 import { SudokuBoard } from './components/SudokuBoard';
 import { NumberPad } from './components/NumberPad';
 import { VictoryOverlay } from './components/VictoryOverlay';
@@ -160,7 +162,7 @@ export default function App() {
     };
   }, []);
 
-  // Sync theme .dark class, meta theme-color, and HTML lang/dir
+  // Sync theme .dark class, accent CSS variables, meta theme-color, and HTML lang/dir
   useEffect(() => {
     const root = document.documentElement;
     if (preferences.theme === 'minimal-dark') {
@@ -168,6 +170,8 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+
+    applyAccentCssVars(preferences.theme, preferences.accentColor);
 
     root.lang = preferences.language;
     root.dir = preferences.language === 'fa' ? 'rtl' : 'ltr';
@@ -182,7 +186,7 @@ export default function App() {
           : '#f8fafc';
       themeColorMeta.setAttribute('content', color);
     }
-  }, [preferences.theme, preferences.language]);
+  }, [preferences.theme, preferences.accentColor, preferences.language]);
 
   // Accurate elapsed timer while PLAYING on Play tab and visible
   useEffect(() => {
@@ -640,9 +644,7 @@ export default function App() {
               onClick={() => setActiveTab('play')}
               className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === 'play'
-                  ? isPlayful
-                    ? 'text-orange-600 underline underline-offset-8 decoration-2'
-                    : 'text-blue-600 dark:text-blue-400 underline underline-offset-8 decoration-2'
+                  ? 'text-[var(--accent)] underline underline-offset-8 decoration-2'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
@@ -660,9 +662,7 @@ export default function App() {
               onClick={() => setActiveTab('history')}
               className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === 'history'
-                  ? isPlayful
-                    ? 'text-orange-600 underline underline-offset-8 decoration-2'
-                    : 'text-blue-600 dark:text-blue-400 underline underline-offset-8 decoration-2'
+                  ? 'text-[var(--accent)] underline underline-offset-8 decoration-2'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
@@ -673,9 +673,7 @@ export default function App() {
               onClick={() => setActiveTab('themes')}
               className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === 'themes'
-                  ? isPlayful
-                    ? 'text-orange-600 underline underline-offset-8 decoration-2'
-                    : 'text-blue-600 dark:text-blue-400 underline underline-offset-8 decoration-2'
+                  ? 'text-[var(--accent)] underline underline-offset-8 decoration-2'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
@@ -683,8 +681,33 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: Quick Light/Dark Toggle + Primary Action */}
+          {/* Zone 3: Quick Theme Color Picker + Light/Dark Toggle + Primary Action */}
           <div className="flex items-center gap-2 shrink-0">
+            <label
+              title={t.nav.pickColor}
+              aria-label={t.nav.pickColor}
+              className="relative min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer overflow-hidden"
+            >
+              <span
+                className="w-5 h-5 rounded-full border border-black/15 dark:border-white/25 shadow-xs"
+                style={{
+                  backgroundColor: getEffectiveAccent(
+                    preferences.theme,
+                    preferences.accentColor
+                  ),
+                }}
+              />
+              <input
+                type="color"
+                aria-label={t.nav.pickColor}
+                value={getEffectiveAccent(preferences.theme, preferences.accentColor)}
+                onChange={(e) =>
+                  updatePreferences({ accentColor: e.target.value.toUpperCase() })
+                }
+                className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+              />
+            </label>
+
             <button
               type="button"
               onClick={handleToggleLightDark}
@@ -698,11 +721,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => startNewPuzzle(game.difficulty, false)}
-              className={`hidden md:inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                isPlayful
-                  ? 'bg-orange-500 hover:bg-orange-600 text-white'
-                  : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90'
-              }`}
+              className="hidden md:inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap shrink-0 transition-opacity hover:opacity-90 cursor-pointer bg-[var(--accent)] text-[var(--accent-fg)]"
             >
               <Plus className="w-4 h-4" />
               <span>{t.nav.newPuzzle}</span>
@@ -710,10 +729,14 @@ export default function App() {
             <button
               type="button"
               onClick={handlePlayDaily}
-              className="md:hidden inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 whitespace-nowrap shrink-0 cursor-pointer"
+              aria-label={dailyCompletedToday ? t.nav.dailyDone : t.nav.daily}
+              title={dailyCompletedToday ? t.nav.dailyDone : t.nav.daily}
+              className="md:hidden inline-flex items-center justify-center min-h-[40px] min-w-[40px] px-2.5 py-1.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Calendar className="w-4 h-4" />
-              <span>{dailyCompletedToday ? t.nav.dailyDone : t.nav.daily}</span>
+              <span className="sr-only">
+                {dailyCompletedToday ? t.nav.dailyDone : t.nav.daily}
+              </span>
             </button>
           </div>
         </div>
@@ -747,7 +770,7 @@ export default function App() {
                         className={`flex-1 min-h-[42px] px-3 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
                             ? isPlayful
-                              ? 'bg-white text-orange-600 shadow-xs'
+                              ? 'bg-white text-[var(--accent)] shadow-xs'
                               : 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
                             : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                         }`}
@@ -763,9 +786,7 @@ export default function App() {
                     onClick={handlePlayDaily}
                     className={`flex-1 min-h-[42px] px-3 py-1.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       game.isDaily
-                        ? isPlayful
-                          ? 'bg-orange-500 text-white shadow-xs'
-                          : 'bg-blue-600 text-white shadow-xs'
+                        ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
@@ -867,13 +888,12 @@ export default function App() {
                         false
                       )
                     }
-                    className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer ${
-                      isPlayful
-                        ? 'bg-orange-500 text-white hover:bg-orange-600'
-                        : 'bg-blue-600 text-white hover:bg-blue-700'
-                    }`}
+                    aria-label={t.board.nextPuzzle}
+                    title={t.board.nextPuzzle}
+                    className="min-h-[44px] min-w-[44px] px-3.5 md:px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90 transition-opacity"
                   >
-                    {t.board.nextPuzzle}
+                    <span className="hidden md:inline">{t.board.nextPuzzle}</span>
+                    <ArrowRight className="w-4 h-4 rtl:rotate-180 shrink-0" />
                   </button>
                 </div>
               )}
@@ -974,7 +994,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShowContactModal(true)}
-              className={`inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              aria-label={t.footer.contactMe}
+              title={t.footer.contactMe}
+              className={`inline-flex items-center justify-center gap-2 min-h-[42px] min-w-[42px] px-3 md:px-4 py-2 rounded-xl text-sm font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 customBgUrl
                   ? 'bg-white/90 text-slate-900 border-white/40 hover:bg-white'
                   : isPlayful
@@ -983,27 +1005,29 @@ export default function App() {
               }`}
             >
               <Mail className="w-4 h-4 shrink-0" />
-              <span>{t.footer.contactMe}</span>
+              <span className="hidden md:inline">{t.footer.contactMe}</span>
             </button>
 
             <a
               href="https://www.coffeebede.com/galaxy66"
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              aria-label={t.footer.giveCoffee}
+              title={t.footer.giveCoffee}
+              className={`inline-flex items-center justify-center gap-2 min-h-[42px] min-w-[42px] px-3 md:px-4 py-2 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 isPlayful
                   ? 'bg-orange-500 hover:bg-orange-600 text-white'
                   : 'bg-amber-600 hover:bg-amber-700 text-white'
               }`}
             >
               <Coffee className="w-4 h-4 shrink-0" />
-              <span>{t.footer.giveCoffee}</span>
+              <span className="hidden md:inline">{t.footer.giveCoffee}</span>
             </a>
           </div>
         </div>
       </footer>
 
-      {/* Mobile Fixed Bottom Navigation */}
+      {/* Mobile Fixed Bottom Navigation (Icon-only on mobile) */}
       <nav
         aria-label="Mobile navigation"
         className={`md:hidden fixed bottom-0 left-0 right-0 z-30 h-16 border-t backdrop-blur-md grid grid-cols-3 items-center ${
@@ -1015,46 +1039,46 @@ export default function App() {
         <button
           type="button"
           onClick={() => setActiveTab('play')}
-          className={`flex flex-col items-center justify-center h-full text-xs font-medium cursor-pointer ${
+          aria-label={t.nav.play}
+          title={t.nav.play}
+          className={`flex flex-col items-center justify-center h-full cursor-pointer ${
             activeTab === 'play'
-              ? isPlayful
-                ? 'text-orange-600'
-                : 'text-blue-600 dark:text-blue-400'
+              ? 'text-[var(--accent)]'
               : 'text-slate-500 dark:text-slate-400'
           }`}
         >
-          <Grid3X3 className="w-5 h-5 mb-0.5" />
-          <span>{t.nav.play}</span>
+          <Grid3X3 className="w-6 h-6" />
+          <span className="sr-only">{t.nav.play}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('history')}
-          className={`flex flex-col items-center justify-center h-full text-xs font-medium cursor-pointer ${
+          aria-label={t.nav.history}
+          title={t.nav.history}
+          className={`flex flex-col items-center justify-center h-full cursor-pointer ${
             activeTab === 'history'
-              ? isPlayful
-                ? 'text-orange-600'
-                : 'text-blue-600 dark:text-blue-400'
+              ? 'text-[var(--accent)]'
               : 'text-slate-500 dark:text-slate-400'
           }`}
         >
-          <History className="w-5 h-5 mb-0.5" />
-          <span>{t.nav.history}</span>
+          <History className="w-6 h-6" />
+          <span className="sr-only">{t.nav.history}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('themes')}
-          className={`flex flex-col items-center justify-center h-full text-xs font-medium cursor-pointer ${
+          aria-label={t.nav.themes}
+          title={t.nav.themes}
+          className={`flex flex-col items-center justify-center h-full cursor-pointer ${
             activeTab === 'themes'
-              ? isPlayful
-                ? 'text-orange-600'
-                : 'text-blue-600 dark:text-blue-400'
+              ? 'text-[var(--accent)]'
               : 'text-slate-500 dark:text-slate-400'
           }`}
         >
-          <Palette className="w-5 h-5 mb-0.5" />
-          <span>{t.nav.themes}</span>
+          <Palette className="w-6 h-6" />
+          <span className="sr-only">{t.nav.themes}</span>
         </button>
       </nav>
 

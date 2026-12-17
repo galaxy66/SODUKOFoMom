@@ -119,13 +119,12 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose })
             <button
               type="button"
               onClick={onClose}
-              className={`w-full min-h-[46px] rounded-xl text-base font-semibold cursor-pointer ${
-                isPlayful
-                  ? 'bg-orange-500 hover:bg-orange-600 text-white'
-                  : 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
-              }`}
+              aria-label={t.contact.done}
+              title={t.contact.done}
+              className="w-full min-h-[46px] rounded-xl text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90 transition-opacity"
             >
-              {t.contact.done}
+              <CheckCircle2 className="w-5 h-5 md:w-4 md:h-4 shrink-0" />
+              <span className="hidden md:inline">{t.contact.done}</span>
             </button>
           </div>
         ) : (
@@ -145,7 +144,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose })
                 maxLength={140}
                 required
                 placeholder={t.contact.titlePlaceholder}
-                className="w-full min-h-[46px] px-3.5 py-2 rounded-xl text-base border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full min-h-[46px] px-3.5 py-2 rounded-xl text-base border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               />
             </div>
 
@@ -164,7 +163,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose })
                 maxLength={4000}
                 required
                 placeholder={t.contact.messagePlaceholder}
-                className="w-full px-3.5 py-2.5 rounded-xl text-base border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                className="w-full px-3.5 py-2.5 rounded-xl text-base border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-y"
               />
             </div>
 
@@ -179,21 +178,24 @@ export const ContactModal: React.FC<ContactModalProps> = ({ theme, t, onClose })
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
-                className="min-h-[46px] px-4 py-2 rounded-xl text-base font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+                aria-label={t.contact.cancel}
+                title={t.contact.cancel}
+                className="min-h-[46px] min-w-[46px] px-3.5 md:px-4 py-2 rounded-xl text-base font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                {t.contact.cancel}
+                <X className="w-4 h-4 shrink-0" />
+                <span className="hidden md:inline">{t.contact.cancel}</span>
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className={`min-h-[46px] px-5 py-2 rounded-xl text-base font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 transition-colors ${
-                  isPlayful
-                    ? 'bg-orange-500 hover:bg-orange-600 text-white'
-                    : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950'
-                }`}
+                aria-label={submitting ? t.contact.sending : t.contact.submit}
+                title={submitting ? t.contact.sending : t.contact.submit}
+                className="min-h-[46px] min-w-[46px] px-4 md:px-5 py-2 rounded-xl text-base font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition-opacity hover:opacity-90 bg-[var(--accent)] text-[var(--accent-fg)]"
               >
-                <Send className="w-4 h-4 rtl:rotate-180" />
-                <span>{submitting ? t.contact.sending : t.contact.submit}</span>
+                <Send className="w-4 h-4 rtl:rotate-180 shrink-0" />
+                <span className="hidden md:inline">
+                  {submitting ? t.contact.sending : t.contact.submit}
+                </span>
               </button>
             </div>
           </form>

@@ -92,17 +92,13 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
             : 'bg-white dark:bg-slate-900';
 
           if (isSelected) {
-            bgClass = isPlayful
-              ? 'bg-orange-200/80 ring-2 ring-inset ring-orange-500'
-              : 'bg-blue-100 dark:bg-blue-900/70 ring-2 ring-inset ring-blue-600 dark:ring-blue-400';
+            bgClass = 'bg-[var(--accent-mid)] ring-2 ring-inset ring-[var(--accent)]';
           } else if (hasConflict) {
             bgClass = isPlayful
               ? 'bg-rose-100/90'
               : 'bg-rose-50 dark:bg-rose-950/60';
           } else if (isSameDigit) {
-            bgClass = isPlayful
-              ? 'bg-emerald-100/80'
-              : 'bg-blue-50 dark:bg-blue-950/70';
+            bgClass = 'bg-[var(--accent-soft)]';
           } else if (isPeer) {
             bgClass = isPlayful
               ? 'bg-sky-50/90'
@@ -117,9 +113,7 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
               ? 'text-slate-900 font-bold'
               : 'text-slate-900 dark:text-slate-100 font-bold';
           } else {
-            textClass = isPlayful
-              ? 'text-orange-600 font-semibold'
-              : 'text-blue-700 dark:text-blue-300 font-medium';
+            textClass = 'text-[var(--accent)] font-semibold';
           }
 
           const cellNotes = notes[idx] ?? [];
@@ -133,7 +127,7 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
               aria-selected={isSelected}
               aria-invalid={hasConflict}
               onClick={() => onSelectCell(idx)}
-              className={`relative flex items-center justify-center w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors duration-100 cursor-pointer ${rightBorder} ${bottomBorder} ${bgClass}`}
+              className={`relative flex items-center justify-center w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors duration-100 cursor-pointer ${rightBorder} ${bottomBorder} ${bgClass}`}
             >
               {status !== 'PAUSED' && val !== 0 ? (
                 <span
@@ -182,14 +176,12 @@ export const SudokuBoard: React.FC<SudokuBoardProps> = ({
           <button
             type="button"
             onClick={onResume}
-            className={`mt-5 inline-flex items-center gap-2 min-h-[48px] px-7 py-3 rounded-xl text-base font-semibold transition-transform active:scale-[0.98] cursor-pointer ${
-              isPlayful
-                ? 'bg-orange-500 hover:bg-orange-400 text-white'
-                : 'bg-blue-500 hover:bg-blue-400 text-slate-950'
-            }`}
+            aria-label={t.board.resume}
+            title={t.board.resume}
+            className="mt-5 inline-flex items-center justify-center gap-2 min-h-[48px] min-w-[48px] px-5 md:px-7 py-3 rounded-xl text-base font-semibold bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90 transition-all active:scale-[0.98] cursor-pointer"
           >
-            <Play className="w-4 h-4 fill-current" />
-            <span>{t.board.resume}</span>
+            <Play className="w-5 h-5 md:w-4 md:h-4 fill-current" />
+            <span className="hidden md:inline">{t.board.resume}</span>
           </button>
         </div>
       )}

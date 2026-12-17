@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Calendar, Flame, Sparkles, Trophy } from 'lucide-react';
+import { ArrowRight, Calendar, Eye, Flame, Sparkles, Trophy } from 'lucide-react';
 import { motion } from 'motion/react';
 import { formatDuration } from '../engine/sudokuEngine';
 import type { Translations } from '../i18n/translations';
@@ -120,33 +120,38 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
           <button
             type="button"
             onClick={() => onNextPuzzle(nextDiff)}
-            className={`w-full min-h-[50px] px-5 py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2 transition-transform active:scale-[0.98] cursor-pointer ${
-              isPlayful
-                ? 'bg-orange-500 hover:bg-orange-600 text-white'
-                : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950'
-            }`}
+            aria-label={t.victory.nextPuzzleBtn(t.difficulty[nextDiff])}
+            title={t.victory.nextPuzzleBtn(t.difficulty[nextDiff])}
+            className="w-full min-h-[50px] px-5 py-3 rounded-xl font-semibold text-base flex items-center justify-center gap-2 bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90 transition-all active:scale-[0.98] cursor-pointer"
           >
-            <span>{t.victory.nextPuzzleBtn(t.difficulty[nextDiff])}</span>
-            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+            <span className="hidden md:inline">
+              {t.victory.nextPuzzleBtn(t.difficulty[nextDiff])}
+            </span>
+            <ArrowRight className="w-5 h-5 md:w-4 md:h-4 rtl:rotate-180 shrink-0" />
           </button>
 
           {!isDaily && !dailyCompletedToday && (
             <button
               type="button"
               onClick={onPlayDaily}
+              aria-label={t.victory.playDailyToday}
+              title={t.victory.playDailyToday}
               className="w-full min-h-[46px] px-4 py-2.5 rounded-xl text-base font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <Calendar className="w-4 h-4" />
-              <span>{t.victory.playDailyToday}</span>
+              <Calendar className="w-5 h-5 md:w-4 md:h-4 shrink-0" />
+              <span className="hidden md:inline">{t.victory.playDailyToday}</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={onInspectBoard}
-            className="w-full min-h-[42px] px-4 py-2 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
+            aria-label={t.victory.viewBoard}
+            title={t.victory.viewBoard}
+            className="w-full min-h-[42px] px-4 py-2 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
-            {t.victory.viewBoard}
+            <Eye className="w-5 h-5 md:w-4 md:h-4 shrink-0" />
+            <span className="hidden md:inline">{t.victory.viewBoard}</span>
           </button>
         </div>
       </motion.div>

@@ -1,7 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { Check, Globe, ImagePlus, Palette, Smartphone, Trash2, Volume2 } from 'lucide-react';
+import { Check, Globe, ImagePlus, Palette, Pipette, RotateCcw, Smartphone, Trash2, Volume2 } from 'lucide-react';
 import { LANGUAGE_OPTIONS, type Translations } from '../i18n/translations';
 import type { ThemeId, UserPreferences } from '../types/sudoku';
+import {
+  DEFAULT_THEME_ACCENTS,
+  PRESET_ACCENT_COLORS,
+  getEffectiveAccent,
+} from '../utils/themeColor';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface ThemeSettingsViewProps {
@@ -88,9 +93,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 onClick={() => onUpdatePreferences({ language: lang.code })}
                 className={`flex items-center justify-between gap-3 p-4 rounded-xl border text-start transition-all cursor-pointer ${
                   active
-                    ? isPlayful
-                      ? 'border-orange-500 ring-2 ring-orange-500/20 bg-orange-50/40'
-                      : 'border-blue-600 dark:border-blue-400 ring-2 ring-blue-500/20 bg-blue-50/40 dark:bg-blue-950/30'
+                    ? 'border-[var(--accent)] ring-2 ring-[var(--accent-ring)] bg-[var(--accent-soft)]'
                     : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
@@ -101,11 +104,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                   </p>
                 </div>
                 {active && (
-                  <Check
-                    className={`w-5 h-5 shrink-0 ${
-                      isPlayful ? 'text-orange-600' : 'text-blue-600 dark:text-blue-400'
-                    }`}
-                  />
+                  <Check className="w-5 h-5 shrink-0 text-[var(--accent)]" />
                 )}
               </button>
             );
@@ -131,29 +130,26 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 onClick={() => onUpdatePreferences({ theme: id })}
                 className={`text-start p-4 rounded-xl border transition-all cursor-pointer ${
                   active
-                    ? isPlayful
-                      ? 'border-orange-500 ring-2 ring-orange-500/20 bg-orange-50/40'
-                      : 'border-blue-600 dark:border-blue-400 ring-2 ring-blue-500/20 bg-blue-50/40 dark:bg-blue-950/30'
+                    ? 'border-[var(--accent)] ring-2 ring-[var(--accent-ring)] bg-[var(--accent-soft)]'
                     : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    {THEME_SWATCHES[id].map((hex) => (
+                    {THEME_SWATCHES[id].map((hex, i) => (
                       <span
                         key={hex}
                         className="w-5 h-5 rounded-full border border-black/10"
-                        style={{ backgroundColor: hex }}
+                        style={{
+                          backgroundColor:
+                            i === 2 && active && preferences.accentColor
+                              ? preferences.accentColor
+                              : hex,
+                        }}
                       />
                     ))}
                   </div>
-                  {active && (
-                    <Check
-                      className={`w-5 h-5 ${
-                        isPlayful ? 'text-orange-600' : 'text-blue-600 dark:text-blue-400'
-                      }`}
-                    />
-                  )}
+                  {active && <Check className="w-5 h-5 text-[var(--accent)]" />}
                 </div>
                 <p className="font-display text-base font-semibold mt-3">{copy.name}</p>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
@@ -162,6 +158,92 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
               </button>
             );
           })}
+        </div>
+
+        {/* User Custom Theme Accent Color Picker */}
+        <div className="pt-4 border-t border-slate-200/70 dark:border-slate-800 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-display text-base font-semibold">
+                {t.themes.accentTitle}
+              </h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                {t.themes.accentDesc}
+              </p>
+            </div>
+            {preferences.accentColor && (
+              <button
+                type="button"
+                onClick={() => onUpdatePreferences({ accentColor: null })}
+                aria-label={t.themes.resetColor}
+                title={t.themes.resetColor}
+                className="min-h-[40px] min-w-[40px] px-3 py-1.5 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4 shrink-0" />
+                <span className="hidden md:inline">{t.themes.resetColor}</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {PRESET_ACCENT_COLORS.map((hex) => {
+              const current = getEffectiveAccent(preferences.theme, preferences.accentColor);
+              const selected = current === hex;
+              return (
+                <button
+                  key={hex}
+                  type="button"
+                  onClick={() => onUpdatePreferences({ accentColor: hex })}
+                  aria-label={hex}
+                  title={hex}
+                  className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-transform active:scale-95 cursor-pointer ${
+                    selected
+                      ? 'border-slate-900 dark:border-white scale-105 shadow-sm'
+                      : 'border-black/15 dark:border-white/20 hover:scale-105'
+                  }`}
+                  style={{ backgroundColor: hex }}
+                >
+                  {selected && (
+                    <Check
+                      className="w-4 h-4"
+                      style={{ color: 'var(--accent-fg)' }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+
+            <label
+              className="relative inline-flex items-center justify-center gap-2 min-h-[42px] min-w-[42px] px-3 md:px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer overflow-hidden"
+              title={t.themes.customColor}
+            >
+              <span
+                className="w-5 h-5 rounded-full border border-black/15 shrink-0"
+                style={{
+                  backgroundColor: getEffectiveAccent(
+                    preferences.theme,
+                    preferences.accentColor
+                  ),
+                }}
+              />
+              <Pipette className="w-4 h-4 opacity-75 shrink-0" />
+              <span className="hidden md:inline text-sm font-medium">
+                {t.themes.customColor}
+              </span>
+              <span className="hidden md:inline font-mono-num text-xs opacity-65">
+                {preferences.accentColor ?? DEFAULT_THEME_ACCENTS[preferences.theme]}
+              </span>
+              <input
+                type="color"
+                aria-label={t.themes.customColor}
+                value={getEffectiveAccent(preferences.theme, preferences.accentColor)}
+                onChange={(e) =>
+                  onUpdatePreferences({ accentColor: e.target.value.toUpperCase() })
+                }
+                className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+              />
+            </label>
+          </div>
         </div>
       </section>
 
@@ -186,14 +268,24 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-50 ${
-                isPlayful
-                  ? 'bg-orange-500 hover:bg-orange-600 text-white'
-                  : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950'
-              }`}
+              aria-label={
+                uploading
+                  ? t.themes.saving
+                  : customBgUrl
+                  ? t.themes.changeImage
+                  : t.themes.uploadImage
+              }
+              title={
+                uploading
+                  ? t.themes.saving
+                  : customBgUrl
+                  ? t.themes.changeImage
+                  : t.themes.uploadImage
+              }
+              className="min-h-[44px] min-w-[44px] px-3 md:px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50 bg-[var(--accent)] text-[var(--accent-fg)]"
             >
-              <ImagePlus className="w-4 h-4" />
-              <span>
+              <ImagePlus className="w-4 h-4 shrink-0" />
+              <span className="hidden md:inline">
                 {uploading
                   ? t.themes.saving
                   : customBgUrl
@@ -206,10 +298,12 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
               <button
                 type="button"
                 onClick={onClearBackground}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center gap-1.5 cursor-pointer"
+                aria-label={t.themes.remove}
+                title={t.themes.remove}
+                className="min-h-[44px] min-w-[44px] px-3 md:px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Trash2 className="w-4 h-4" />
-                <span>{t.themes.remove}</span>
+                <Trash2 className="w-4 h-4 shrink-0" />
+                <span className="hidden md:inline">{t.themes.remove}</span>
               </button>
             )}
           </div>
@@ -248,7 +342,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 max={85}
                 value={preferences.bgDim}
                 onChange={(e) => onUpdatePreferences({ bgDim: Number(e.target.value) })}
-                className="w-full accent-blue-600 cursor-pointer"
+                className="w-full accent-[var(--accent)] cursor-pointer"
               />
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 {t.themes.scrimHint}
@@ -284,9 +378,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 }
                 className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
                   preferences.highlightConflicts
-                    ? isPlayful
-                      ? 'bg-orange-500'
-                      : 'bg-blue-600 dark:bg-blue-500'
+                    ? 'bg-[var(--accent)]'
                     : 'bg-slate-300 dark:bg-slate-700'
                 }`}
               >
@@ -315,9 +407,7 @@ export const ThemeSettingsView: React.FC<ThemeSettingsViewProps> = ({
                 }
                 className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
                   preferences.soundEnabled
-                    ? isPlayful
-                      ? 'bg-orange-500'
-                      : 'bg-blue-600 dark:bg-blue-500'
+                    ? 'bg-[var(--accent)]'
                     : 'bg-slate-300 dark:bg-slate-700'
                 }`}
               >

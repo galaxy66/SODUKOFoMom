@@ -104,14 +104,12 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             <button
               type="button"
               onClick={onPlayDaily}
-              className={`min-h-[46px] px-5 py-2.5 rounded-xl text-base font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
-                isPlayful
-                  ? 'bg-orange-500 hover:bg-orange-600 text-white'
-                  : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950'
-              }`}
+              aria-label={t.history.play}
+              title={t.history.play}
+              className="min-h-[46px] min-w-[46px] px-3.5 md:px-5 py-2.5 rounded-xl text-base font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-opacity hover:opacity-90 bg-[var(--accent)] text-[var(--accent-fg)]"
             >
-              <Play className="w-4 h-4 fill-current" />
-              <span>{t.history.play}</span>
+              <Play className="w-4 h-4 fill-current shrink-0" />
+              <span className="hidden md:inline">{t.history.play}</span>
             </button>
           )}
         </div>
@@ -137,9 +135,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             onClick={onToggleAdaptive}
             className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
               adaptiveDifficulty
-                ? isPlayful
-                  ? 'bg-orange-500'
-                  : 'bg-blue-600 dark:bg-blue-500'
+                ? 'bg-[var(--accent)]'
                 : 'bg-slate-300 dark:bg-slate-700'
             }`}
           >

@@ -18,8 +18,6 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
 
-  const isPlayful = theme === 'playful';
-
   if (isInstalled) {
     if (variant === 'card') {
       return (
@@ -32,19 +30,20 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
     return null;
   }
 
-  const primaryBtnClass = isPlayful
-    ? 'bg-orange-500 hover:bg-orange-600 text-white'
-    : 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 text-white dark:text-slate-950';
+  const primaryBtnClass =
+    'bg-[var(--accent)] text-[var(--accent-fg)] hover:opacity-90';
 
   if (isInstallable) {
     return (
       <button
         type="button"
         onClick={install}
-        className={`inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${primaryBtnClass}`}
+        aria-label={t.pwa.installApp}
+        title={t.pwa.installApp}
+        className={`inline-flex items-center justify-center gap-2 min-h-[40px] min-w-[40px] px-2.5 md:px-4 py-2 text-sm font-semibold rounded-xl transition-opacity whitespace-nowrap shrink-0 cursor-pointer ${primaryBtnClass}`}
       >
         <Download className="w-4 h-4 shrink-0" />
-        <span>{t.pwa.installApp}</span>
+        <span className="hidden md:inline">{t.pwa.installApp}</span>
       </button>
     );
   }
@@ -55,10 +54,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         <button
           type="button"
           onClick={() => setShowGuide(true)}
-          className={`inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer ${primaryBtnClass}`}
+          aria-label={t.pwa.installIOS}
+          title={t.pwa.installIOS}
+          className={`inline-flex items-center justify-center gap-2 min-h-[40px] min-w-[40px] px-2.5 md:px-4 py-2 text-sm font-semibold rounded-xl transition-opacity whitespace-nowrap shrink-0 cursor-pointer ${primaryBtnClass}`}
         >
           <Smartphone className="w-4 h-4 shrink-0" />
-          <span>{t.pwa.installIOS}</span>
+          <span className="hidden md:inline">{t.pwa.installIOS}</span>
         </button>
 
         {showGuide && (
@@ -79,11 +80,11 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               </div>
               <ol className="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300">
                 <li className="flex items-start gap-2.5">
-                  <span className="font-mono-num font-semibold text-blue-600 dark:text-blue-400">1.</span>
+                  <span className="font-mono-num font-semibold text-[var(--accent)]">1.</span>
                   <span>{t.pwa.iosStep1}</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="font-mono-num font-semibold text-blue-600 dark:text-blue-400">2.</span>
+                  <span className="font-mono-num font-semibold text-[var(--accent)]">2.</span>
                   <span>{t.pwa.iosStep2}</span>
                 </li>
               </ol>
@@ -107,10 +108,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         <button
           type="button"
           onClick={() => setShowGuide(true)}
-          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-medium rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          aria-label={t.pwa.howToAndroid}
+          title={t.pwa.howToAndroid}
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-3 md:px-4 py-2 text-sm font-medium rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Smartphone className="w-4 h-4 shrink-0" />
-          <span>{t.pwa.howToAndroid}</span>
+          <span className="hidden md:inline">{t.pwa.howToAndroid}</span>
         </button>
 
         {showGuide && (

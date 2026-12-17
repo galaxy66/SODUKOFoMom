@@ -43,9 +43,11 @@ export const NumberPad: React.FC<NumberPadProps> = ({
     ? 'bg-white hover:bg-sky-50 text-slate-800 border border-teal-200/80'
     : 'bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800';
 
-  const notesActiveClass = isPlayful
-    ? 'bg-teal-600 text-white border-teal-600 hover:bg-teal-700'
-    : 'bg-blue-600 dark:bg-blue-500 text-white dark:text-slate-950 border-blue-600 dark:border-blue-500';
+  const notesActiveClass =
+    'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)] hover:opacity-90';
+
+  const undoLabel = `${t.keypad.undo}${undoCount > 0 ? ` (${undoCount})` : ''}`;
+  const notesLabel = `${t.keypad.notes} ${notesMode ? t.keypad.on : t.keypad.off}`;
 
   return (
     <div className="w-full max-w-[500px] mx-auto space-y-3.5">
@@ -55,23 +57,24 @@ export const NumberPad: React.FC<NumberPadProps> = ({
           type="button"
           onClick={onUndo}
           disabled={disabled || !canUndo}
+          aria-label={undoLabel}
+          title={undoLabel}
           className={`flex flex-col items-center justify-center min-h-[54px] py-2 px-2 rounded-xl text-sm font-semibold transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
         >
-          <Undo2 className="w-5 h-5 mb-0.5" />
-          <span className="whitespace-nowrap">
-            {t.keypad.undo}
-            {undoCount > 0 ? ` (${undoCount})` : ''}
-          </span>
+          <Undo2 className="w-5 h-5 md:mb-0.5" />
+          <span className="hidden md:inline whitespace-nowrap">{undoLabel}</span>
         </button>
 
         <button
           type="button"
           onClick={onErase}
           disabled={disabled}
+          aria-label={t.keypad.erase}
+          title={t.keypad.erase}
           className={`flex flex-col items-center justify-center min-h-[54px] py-2 px-2 rounded-xl text-sm font-semibold transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
         >
-          <Eraser className="w-5 h-5 mb-0.5" />
-          <span className="whitespace-nowrap">{t.keypad.erase}</span>
+          <Eraser className="w-5 h-5 md:mb-0.5" />
+          <span className="hidden md:inline whitespace-nowrap">{t.keypad.erase}</span>
         </button>
 
         <button
@@ -79,24 +82,26 @@ export const NumberPad: React.FC<NumberPadProps> = ({
           onClick={onToggleNotes}
           disabled={disabled}
           aria-pressed={notesMode}
+          aria-label={notesLabel}
+          title={notesLabel}
           className={`flex flex-col items-center justify-center min-h-[54px] py-2 px-2 rounded-xl text-sm font-semibold transition-colors border disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${
             notesMode ? notesActiveClass : actionBtnBase
           }`}
         >
-          <Pencil className="w-5 h-5 mb-0.5" />
-          <span className="whitespace-nowrap">
-            {t.keypad.notes} {notesMode ? t.keypad.on : t.keypad.off}
-          </span>
+          <Pencil className="w-5 h-5 md:mb-0.5" />
+          <span className="hidden md:inline whitespace-nowrap">{notesLabel}</span>
         </button>
 
         <button
           type="button"
           onClick={onRestartBoard}
           disabled={disabled}
+          aria-label={t.keypad.reset}
+          title={t.keypad.reset}
           className={`flex flex-col items-center justify-center min-h-[54px] py-2 px-2 rounded-xl text-sm font-semibold transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed ${actionBtnBase}`}
         >
-          <RotateCcw className="w-5 h-5 mb-0.5" />
-          <span className="whitespace-nowrap">{t.keypad.reset}</span>
+          <RotateCcw className="w-5 h-5 md:mb-0.5" />
+          <span className="hidden md:inline whitespace-nowrap">{t.keypad.reset}</span>
         </button>
       </div>
 
@@ -136,10 +141,11 @@ export const NumberPad: React.FC<NumberPadProps> = ({
           onClick={onErase}
           disabled={disabled}
           aria-label={t.keypad.erase}
+          title={t.keypad.erase}
           className={`lg:hidden flex flex-col items-center justify-center min-h-[56px] rounded-xl border transition-transform active:scale-[0.97] cursor-pointer disabled:opacity-40 ${actionBtnBase}`}
         >
           <Eraser className="w-5 h-5" />
-          <span className="text-xs font-medium mt-1 opacity-80 leading-none">
+          <span className="hidden md:inline text-xs font-medium mt-1 opacity-80 leading-none">
             {t.keypad.clear}
           </span>
         </button>

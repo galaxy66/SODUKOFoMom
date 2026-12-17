@@ -58,6 +58,7 @@ export interface StreakState {
 
 export interface UserPreferences {
   theme: ThemeId;
+  accentColor?: string | null;
   language: LanguageCode;
   adaptiveDifficulty: boolean;
   highlightConflicts: boolean;

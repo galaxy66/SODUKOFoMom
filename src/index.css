@@ -6,6 +6,12 @@
     --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --accent: #2563EB;
+    --accent-fg: #FFFFFF;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --accent-mid: rgba(37, 99, 235, 0.22);
+    --accent-ring: rgba(37, 99, 235, 0.32);
+    --accent-border: rgba(37, 99, 235, 0.55);
   }
 
   html {

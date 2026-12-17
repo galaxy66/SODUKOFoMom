@@ -12,6 +12,7 @@ export interface Translations {
     newPuzzle: string;
     toDark: string;
     toLight: string;
+    pickColor: string;
   };
   difficulty: Record<Difficulty, string>;
   board: {
@@ -82,6 +83,10 @@ export interface Translations {
     languageSectionTitle: string;
     languageSectionDesc: string;
     colorTheme: string;
+    accentTitle: string;
+    accentDesc: string;
+    customColor: string;
+    resetColor: string;
     themeItems: Record<ThemeId, { name: string; description: string }>;
     customBgTitle: string;
     customBgDesc: string;
@@ -153,6 +158,7 @@ const EN: Translations = {
     newPuzzle: 'New Puzzle',
     toDark: 'Switch to Dark theme',
     toLight: 'Switch to Light theme',
+    pickColor: 'Choose theme color',
   },
   difficulty: {
     easy: 'Easy',
@@ -228,6 +234,10 @@ const EN: Translations = {
     languageSectionTitle: 'Language / زبان',
     languageSectionDesc: 'Choose your preferred interface language (switches layout direction automatically).',
     colorTheme: 'Color Theme',
+    accentTitle: 'Theme Accent Color',
+    accentDesc: 'Pick any accent color for buttons, highlights, and entered numbers.',
+    customColor: 'Custom color',
+    resetColor: 'Reset default',
     themeItems: {
       'minimal-light': {
         name: 'Minimalist Light',
@@ -312,6 +322,7 @@ const FA: Translations = {
     newPuzzle: 'جدول جدید',
     toDark: 'تغییر به حالت تیره',
     toLight: 'تغییر به حالت روشن',
+    pickColor: 'انتخاب رنگ تم',
   },
   difficulty: {
     easy: 'آسان',
@@ -387,6 +398,10 @@ const FA: Translations = {
     languageSectionTitle: 'زبان / Language',
     languageSectionDesc: 'زبان رابط کاربری را انتخاب کنید (چیدمان راست‌به‌چپ یا چپ‌به‌راست خودکار تنظیم می‌شود).',
     colorTheme: 'پوسته رنگی',
+    accentTitle: 'رنگ اصلی تم',
+    accentDesc: 'رنگ دلخواه خود را برای دکمه‌ها، خانه‌های انتخاب‌شده و اعداد انتخاب کنید.',
+    customColor: 'رنگ دلخواه',
+    resetColor: 'بازگشت به پیش‌فرض',
     themeItems: {
       'minimal-light': {
         name: 'روشن مینیمال',

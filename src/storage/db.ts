@@ -15,6 +15,7 @@ const STORE_HISTORY = 'history';
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: 'minimal-light',
+  accentColor: null,
   language: 'en',
   adaptiveDifficulty: false,
   highlightConflicts: true,
